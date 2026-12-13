@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/damba-auto-vitrine/redirect.js", "destination": "/redirect.js" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
