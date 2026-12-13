@@ -13,7 +13,7 @@
     tel2: "+223****3473"              // 76 74 34 73
   };
   var SB = window.DAMBA_SUPABASE || {};
-  var MAXPH = 7;
+  var MAXPH = 10;
 
   var vehicules = window.DAMBA_VEHICULES || [];
   var locations = window.DAMBA_LOCATION || [];

@@ -11,7 +11,7 @@ manipuler.
 - Bandeau des 4 activités (vente, location, import/dédouanement, pièces & entretien).
 - **Notre sélection** : grille de véhicules filtrable (marque, catégorie, énergie).
   **Aucun prix affiché** : chaque carte propose « Appeler le commercial » et WhatsApp.
-- Chaque véhicule peut avoir **jusqu'à 7 photos** (galerie plein écran au clic).
+- Chaque véhicule peut avoir **jusqu'à 10 photos** (galerie plein écran au clic).
 - **Import sur commande**, **Location**, **Showroom**, **services**, **contact**.
 - Bouton WhatsApp flottant et formulaire de contact qui ouvre WhatsApp.
 

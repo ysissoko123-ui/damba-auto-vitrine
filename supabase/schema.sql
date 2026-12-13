@@ -20,7 +20,7 @@ create table if not exists public.vehicules (
   statut       text not null default 'Disponible',   -- Disponible | Réservé | Vendu
   description  text,
   img          text default 'berline',               -- illustration de secours (sans photo)
-  photos       text[] not null default '{}',         -- jusqu'à 7 URL de photos
+  photos       text[] not null default '{}',         -- jusqu'à 10 URL de photos
   ordre        int not null default 0
 );
 

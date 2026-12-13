@@ -8,7 +8,7 @@
 
   var SB = window.DAMBA_SUPABASE || {};
   var BUCKET = SB.bucket || "vehicules";
-  var MAXPHOTOS = 7;
+  var MAXPHOTOS = 10;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function msg(node, text, kind) { node.textContent = text || ""; node.className = "msg" + (kind ? " " + kind : ""); }
