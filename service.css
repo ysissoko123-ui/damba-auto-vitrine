@@ -1,0 +1,14 @@
+/* Damba Auto — pages services (texte de contenu). */
+.svc section{margin:1.5rem 0}
+.svc h2{font-family:var(--serif);font-size:1.3rem;margin:1.5rem 0 .5rem}
+.svc h3{font-size:1.02rem;margin:1.1rem 0 .3rem}
+.svc p{color:#cfd2d8;line-height:1.75;margin:.55rem 0}
+.svc ul,.svc ol{margin:.4rem 0 .6rem 1.15rem;color:#cfd2d8;line-height:1.75}
+.svc li{margin:.3rem 0}
+.svc strong{color:#f2f3f5}
+.vh-lead{color:var(--gris);font-size:1.04rem;line-height:1.7}
+.svc-cta{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.8rem 0 .5rem}
+.svc-cta .btn{flex:0 0 auto}
+.svc-links{margin-top:1.8rem;padding:1rem 0;border-top:1px solid var(--bord);color:var(--gris);font-size:.9rem;line-height:1.9}
+.svc-links a{color:var(--or)}
+.svc-note{color:var(--gris);font-size:.82rem;margin-top:.8rem}

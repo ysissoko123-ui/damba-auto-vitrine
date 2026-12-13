@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Genere les pages de services (contenu statique) de Damba Auto.
+
+Usage :  python tools/generate_services.py
+Ecrit :  services/*.html   (+ met a jour sitemap.xml)
+"""
+import os, sys, json, datetime, urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.environ.get("SITE_URL", "https://ysissoko123-ui.github.io/damba-auto-vitrine").rstrip("/")
+WA = "22376743473"
+PHONE = "+223" + "76743473"
+
+SERVICES = [
+ {
+  "slug": "vente-vehicules-bamako",
+  "eyebrow": "Vente",
+  "h1": "Vente de véhicules neufs et d'occasion à Bamako",
+  "title": "Vente de véhicules neufs et d'occasion à Bamako — Damba Auto",
+  "desc": "Damba Auto SARL vend des véhicules neufs et d'occasion à Bamako : berlines, SUV 4x4, pick-up, utilitaires, camions et engins. Sélection adaptée aux routes du Mali.",
+  "service": "Vente de véhicules",
+  "wa": "Bonjour Damba Auto, je souhaite acheter un véhicule. Pouvez-vous me conseiller ?",
+  "lead": "Berlines, SUV 4x4, pick-up, utilitaires, camions et engins : chez Damba Auto SARL, chaque véhicule est choisi pour tenir sur les routes du Mali et pour l'usage réel de son propriétaire.",
+  "sections": [
+    ("Tous les types de véhicules",
+     "<ul>"
+     "<li><strong>Berlines</strong> — économiques et confortables, idéales en ville.</li>"
+     "<li><strong>SUV et 4x4</strong> — pour la route comme pour la piste, en famille ou en mission.</li>"
+     "<li><strong>Pick-up</strong> — la référence des chantiers et du transport de charge.</li>"
+     "<li><strong>Utilitaires et fourgons</strong> — pour les livraisons et les petits volumes.</li>"
+     "<li><strong>Camions et engins</strong> — bennes et porteurs pour les travaux.</li>"
+     "</ul>"),
+    ("Neuf ou occasion : un choix accompagné",
+     "<p>Nous vous aidons à choisir selon votre <strong>usage</strong>, votre <strong>budget</strong> et la "
+     "<strong>réalité de la circulation à Bamako</strong>. Nous vous expliquons clairement l'état du véhicule, "
+     "son kilométrage, son énergie et son entretien — sans mauvaise surprise.</p>"),
+    ("Comment se passe un achat chez Damba Auto",
+     "<ol><li>Vous nous dites ce que vous cherchez (usage, marque, budget).</li>"
+     "<li>Nous vous proposons les véhicules disponibles et vous les faites voir au parc.</li>"
+     "<li>Nous vous accompagnons pour les documents et les démarches.</li>"
+     "<li>Vous repartez avec votre véhicule — et un interlocuteur pour l'entretien.</li></ol>"),
+    ("Pourquoi choisir Damba Auto",
+     "<ul><li>Un <strong>seul interlocuteur</strong>, du premier appel à l'entretien.</li>"
+     "<li>Vente, <strong>location</strong>, <strong>import</strong> et <strong>pièces</strong> au même endroit.</li>"
+     "<li>Un parc à Bamako (Daoudabougou) et un réseau de garages partenaires.</li></ul>"),
+  ],
+  "links": [("location-vehicules-bamako", "Location de véhicules à Bamako"),
+            ("import-vehicules-mali", "Import et dédouanement"),
+            ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
+ },
+ {
+  "slug": "location-vehicules-bamako",
+  "eyebrow": "Location",
+  "h1": "Location de voitures à Bamako, avec ou sans chauffeur",
+  "title": "Location de voitures à Bamako, avec ou sans chauffeur — Damba Auto",
+  "desc": "Location de véhicules à Bamako par Damba Auto SARL : berlines, SUV 4x4, pick-up et utilitaires, à la journée ou à la mission, avec ou sans chauffeur.",
+  "service": "Location de véhicules",
+  "wa": "Bonjour Damba Auto, je souhaite louer un véhicule. Pouvez-vous me donner vos tarifs ?",
+  "lead": "Besoin d'un véhicule pour quelques jours, une mission ou un déplacement ? Damba Auto SARL loue des berlines, SUV 4x4, pick-up et utilitaires, <strong>avec ou sans chauffeur</strong>, à la journée ou à la mission.",
+  "sections": [
+    ("Notre parc de location",
+     "<ul><li><strong>Toyota Land Cruiser Prado</strong> — notre 4x4 le plus demandé pour les missions hors de Bamako.</li>"
+     "<li><strong>Toyota Hilux</strong> — pick-up 4x4 pour les chantiers et le transport.</li>"
+     "<li><strong>Toyota Corolla</strong> — berline économique pour la ville.</li>"
+     "<li><strong>Hyundai Tucson</strong> — SUV confortable et climatisé.</li>"
+     "<li><strong>Renault Kangoo</strong> — utilitaire pour les livraisons et déménagements.</li></ul>"),
+    ("Idéal pour",
+     "<ul><li>Missions et déplacements hors de Bamako</li><li>Chantiers et transport de matériel</li>"
+     "<li>Séminaires, visites et délégations</li><li>Familles et séjours</li></ul>"),
+    ("Comment réserver",
+     "<ol><li>Appelez le commercial au <strong>76 74 34 73</strong> ou écrivez sur WhatsApp.</li>"
+     "<li>Indiquez la <strong>date</strong>, la <strong>durée</strong> et le <strong>type de véhicule</strong>.</li>"
+     "<li>Nous confirmons la disponibilité et les conditions.</li></ol>"
+     "<p class=\"svc-note\">Caution et conditions précisées au moment de la réservation, selon le véhicule et la durée.</p>"),
+  ],
+  "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
+            ("import-vehicules-mali", "Import et dédouanement"),
+            ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
+ },
+ {
+  "slug": "import-vehicules-mali",
+  "eyebrow": "Import",
+  "h1": "Import et dédouanement de véhicules au Mali",
+  "title": "Import et dédouanement de véhicules au Mali — Damba Auto",
+  "desc": "Damba Auto importe votre véhicule sur commande (Asie, Europe) et gère le transport et le dédouanement jusqu'à la carte grise et la plaque, avec un prix rendu Bamako clair.",
+  "service": "Import et dédouanement de véhicules",
+  "wa": "Bonjour Damba Auto, je souhaite importer un véhicule. Pouvez-vous m'expliquer la procédure et le prix rendu Bamako ?",
+  "lead": "Vous cherchez un modèle précis, introuvable localement ? Damba Auto SARL l'importe pour vous et s'occupe de tout : du choix du véhicule jusqu'à la <strong>carte grise et la plaque</strong>.",
+  "sections": [
+    ("4 étapes, du choix à la plaque",
+     "<ol><li><strong>Vous choisissez</strong> — modèle, année, budget, énergie. Nous vous conseillons selon votre usage.</li>"
+     "<li><strong>Devis rendu Bamako</strong> — prix du véhicule + fret + douane + taxes : un montant clair, tout compris jusqu'à Bamako.</li>"
+     "<li><strong>Transport et dédouanement</strong> — nous suivons l'acheminement et les formalités.</li>"
+     "<li><strong>Immatriculation</strong> — jusqu'à la carte grise et la pose de la plaque.</li></ol>"),
+    ("Un prix rendu Bamako, sans surprise",
+     "<p>Le prix rendu Bamako est établi <strong>au cas par cas</strong>, une fois le modèle et l'année confirmés : "
+     "c'est la seule façon d'être honnête, car le fret et la douane varient selon le véhicule et la période. "
+     "Nous vous donnons un montant global, pas une estimation floue.</p>"),
+    ("Depuis l'Asie et l'Europe",
+     "<p>Nous commandons en Asie et en Europe selon le modèle recherché, et nous vous accompagnons dans le choix "
+     "du véhicule et des options. Contactez-nous avec le modèle souhaité et nous revenons vers vous avec une proposition.</p>"),
+  ],
+  "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
+            ("location-vehicules-bamako", "Location de véhicules à Bamako"),
+            ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
+ },
+ {
+  "slug": "pieces-detachees-entretien-bamako",
+  "eyebrow": "Pièces & entretien",
+  "h1": "Pièces détachées et entretien automobile à Bamako",
+  "title": "Pièces détachées et entretien automobile à Bamako — Damba Auto",
+  "desc": "Damba Auto SARL fournit des pièces détachées d'origine et assure le suivi mécanique de votre véhicule via son réseau de garages partenaires à Bamako.",
+  "service": "Pièces détachées et entretien automobile",
+  "wa": "Bonjour Damba Auto, j'ai besoin de pièces / d'un entretien pour mon véhicule. Pouvez-vous m'aider ?",
+  "lead": "Un véhicule acheté chez Damba Auto reste suivi : <strong>pièces détachées d'origine</strong> et <strong>entretien</strong> dans notre réseau de garages partenaires à Bamako.",
+  "sections": [
+    ("Pièces détachées d'origine",
+     "<p>Nous recherchons la pièce adaptée à votre marque et votre modèle, avec un conseil sur la qualité et le budget. "
+     "Cela vaut aussi pour les véhicules que vous n'avez pas achetés chez nous.</p>"),
+    ("Entretien et suivi mécanique",
+     "<ul><li>Entretien courant et suivi du kilométrage.</li>"
+     "<li>Diagnostic et réparation via nos <strong>garages partenaires</strong>.</li>"
+     "<li>Le même interlocuteur que celui qui vous a vendu le véhicule.</li></ul>"),
+    ("Pourquoi c'est important",
+     "<p>Sur les routes du Mali, un entretien suivi fait toute la différence sur la durée de vie d'un véhicule. "
+     "C'est aussi pour cela que nos clients reviennent : on ne vend pas un véhicule, on accompagne un client.</p>"),
+  ],
+  "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
+            ("location-vehicules-bamako", "Location de véhicules à Bamako"),
+            ("import-vehicules-mali", "Import et dédouanement")],
+ },
+]
+
+TPL = """<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://*.supabase.co; style-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Damba Auto SARL">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../vehicule.css">
+<link rel="stylesheet" href="../service.css">
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body class="svc">
+<header class="vh">
+  <div class="wrap vh-in">
+    <a class="vh-brand" href="../index.html"><img src="../img/logo-rond.png" alt="Damba Auto SARL"><span><b>DAMBA AUTO</b> SARL</span></a>
+    <span class="vh-grow"></span>
+    <a class="btn btn-ghost btn-sm" href="../index.html#vehicules">← Catalogue</a>
+  </div>
+</header>
+<main class="wrap">
+  <p class="vh-cat">{{EYEBROW}}</p>
+  <h1>{{H1}}</h1>
+  <p class="vh-lead">{{LEAD}}</p>
+{{BODY}}
+  <div class="svc-cta">
+    <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial</a>
+    <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+  <p class="svc-note">Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
+  <nav class="svc-links">{{LINKS}}</nav>
+</main>
+<footer class="vh-foot wrap">
+  <p>Damba Auto SARL — Vente, location et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
+</footer>
+</body>
+</html>
+"""
+
+
+def build(s):
+    url = "%s/services/%s.html" % (SITE, s["slug"])
+    body = "\n".join('  <section><h2>%s</h2>%s</section>' % (h, c) for h, c in s["sections"])
+    links = " · ".join('<a href="%s.html">%s</a>' % (sl, lbl) for sl, lbl in s["links"])
+    links += ' · <a href="../index.html#vehicules">Notre sélection de véhicules</a>'
+    jsonld = {
+        "@context": "https://schema.org", "@type": "Service", "name": s["h1"],
+        "serviceType": s["service"], "description": s["desc"], "url": url,
+        "areaServed": {"@type": "City", "name": "Bamako"}, "availableChannel": "tel:" + PHONE,
+        "provider": {"@type": "AutoDealer", "name": "Damba Auto SARL", "telephone": PHONE,
+                     "address": {"@type": "PostalAddress", "streetAddress": "Avenue OUA, Daoudabougou",
+                                 "addressLocality": "Bamako", "addressCountry": "ML"}},
+    }
+    wa = "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(s["wa"]))
+    out = TPL
+    for k, v in [("TITLE", s["title"]), ("DESC", s["desc"]), ("URL", url), ("EYEBROW", s["eyebrow"]),
+                 ("H1", s["h1"]), ("LEAD", s["lead"]), ("BODY", body), ("PHONE", PHONE), ("WA", wa),
+                 ("LINKS", links), ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
+        out = out.replace("{{%s}}" % k, v)
+    return out
+
+
+def update_sitemap():
+    p = os.path.join(ROOT, "sitemap.xml")
+    urls = ["%s/services/%s.html" % (SITE, s["slug"]) for s in SERVICES]
+    if os.path.exists(p):
+        txt = open(p, encoding="utf-8").read()
+    else:
+        txt = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'
+    today = datetime.date.today().isoformat()
+    add = ""
+    for u in urls:
+        if u not in txt:
+            add += '  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n' % (u, today)
+    if add:
+        txt = txt.replace("</urlset>", add + "</urlset>")
+        open(p, "w", encoding="utf-8", newline="\n").write(txt)
+    return len(urls)
+
+
+def main():
+    d = os.path.join(ROOT, "services")
+    os.makedirs(d, exist_ok=True)
+    for s in SERVICES:
+        open(os.path.join(d, s["slug"] + ".html"), "w", encoding="utf-8", newline="\n").write(build(s))
+    n = update_sitemap()
+    print("OK : %d pages de services + %d URLs ajoutees au sitemap" % (len(SERVICES), n))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
