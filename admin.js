@@ -1,7 +1,8 @@
 /* ============================================================
    Damba Auto — back-office (Supabase REST, aucune dépendance).
    Connexion email/mot de passe, ajout/modification de véhicules,
-   photos (jusqu'à 7) dans Supabase Storage.
+   photos (jusqu'à 10) dans Supabase Storage.
+   Jeton d'accès rafraîchi automatiquement (expire au bout d'1 h).
    ============================================================ */
 (function () {
   "use strict";
@@ -14,6 +15,7 @@
   function msg(node, text, kind) { node.textContent = text || ""; node.className = "msg" + (kind ? " " + kind : ""); }
 
   var token = sessionStorage.getItem("da_token") || null;
+  var refresh = sessionStorage.getItem("da_refresh") || null;
   var state = { editing: null, photos: [], original: [], files: [] };
 
   function configured() {
@@ -21,17 +23,49 @@
       SB.anonKey.indexOf("VOTRE") !== 0;
   }
 
-  /* ---------- appels bas niveau ---------- */
-  function authHeaders(json) {
-    var h = { apikey: SB.anonKey };
-    if (token) h.Authorization = "Bearer " + token;
-    if (json) h["Content-Type"] = "application/json";
-    return h;
+  /* ---------- session ---------- */
+  function setSession(d) {
+    if (d && d.access_token) { token = d.access_token; sessionStorage.setItem("da_token", token); }
+    if (d && d.refresh_token) { refresh = d.refresh_token; sessionStorage.setItem("da_refresh", refresh); }
   }
+  function clearSession() {
+    token = null; refresh = null;
+    sessionStorage.removeItem("da_token"); sessionStorage.removeItem("da_refresh");
+  }
+  // Rafraîchit le jeton d'accès (valable 1 h) à partir du refresh token.
+  function doRefresh() {
+    if (!refresh) return Promise.reject(new Error("no-refresh"));
+    return fetch(SB.url + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: SB.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refresh })
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok || !d.access_token) throw new Error("refresh-failed");
+        setSession(d);
+        return token;
+      });
+    });
+  }
+  // fetch authentifié : rafraîchit automatiquement une fois en cas de 401/403.
+  function authedFetch(url, opts, isRetry) {
+    opts = opts || {};
+    var headers = Object.assign({}, opts.headers || {});
+    headers.apikey = SB.anonKey;
+    if (token) headers.Authorization = "Bearer " + token;
+    return fetch(url, { method: opts.method || "GET", headers: headers, body: opts.body }).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && !isRetry) {
+        return doRefresh().then(function () { return authedFetch(url, opts, true); })
+          .catch(function () { logout(); throw new Error("Session expirée, reconnecte-toi."); });
+      }
+      return r;
+    });
+  }
+
+  /* ---------- appels bas niveau ---------- */
   function rest(path, opts) {
     opts = opts || {};
-    opts.headers = Object.assign(authHeaders(!!opts.body), opts.headers || {});
-    return fetch(SB.url + path, opts).then(function (r) {
+    return authedFetch(SB.url + path, opts).then(function (r) {
       if (r.status === 401 || r.status === 403) { logout(); throw new Error("Session expirée, reconnecte-toi."); }
       if (!r.ok) return r.text().then(function (t) { throw new Error(t || ("Erreur " + r.status)); });
       return r.status === 204 ? null : r.json();
@@ -47,13 +81,12 @@
     }).then(function (r) {
       return r.json().then(function (d) {
         if (!r.ok) throw new Error(d.error_description || d.msg || d.error || "Connexion refusée.");
-        token = d.access_token;
-        sessionStorage.setItem("da_token", token);
+        setSession(d);
       });
     });
   }
   function logout() {
-    token = null; sessionStorage.removeItem("da_token");
+    clearSession();
     $("#app").hidden = true; $("#login").hidden = false; $("#logout").hidden = true;
   }
   function enterApp() {
@@ -168,9 +201,9 @@
   function uploadOne(file) {
     var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     var path = "v/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + (ext || "jpg");
-    return fetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + path, {
+    return authedFetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + path, {
       method: "POST",
-      headers: { apikey: SB.anonKey, Authorization: "Bearer " + token, "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
+      headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
       body: file
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo : " + t); });
@@ -181,7 +214,7 @@
     var marker = "/storage/v1/object/public/" + BUCKET + "/";
     var i = url.indexOf(marker); if (i === -1) return Promise.resolve();
     var p = url.slice(i + marker.length);
-    return fetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + p, { method: "DELETE", headers: authHeaders() }).catch(function () {});
+    return authedFetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + p, { method: "DELETE" }).catch(function () {});
   }
 
   /* ---------- enregistrement ---------- */
@@ -194,8 +227,8 @@
       var photos = state.photos.concat(urls).slice(0, MAXPHOTOS);
       data.photos = photos;
       var req = state.editing
-        ? rest("/rest/v1/vehicules?id=eq." + state.editing, { method: "PATCH", body: JSON.stringify(data) })
-        : rest("/rest/v1/vehicules", { method: "POST", body: JSON.stringify(data) });
+        ? rest("/rest/v1/vehicules?id=eq." + state.editing, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+        : rest("/rest/v1/vehicules", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       return req.then(function () {
         var removed = state.original.filter(function (u) { return photos.indexOf(u) === -1; });
         return Promise.all(removed.map(deleteFile));
@@ -234,7 +267,10 @@
     $("#cancel").addEventListener("click", resetForm);
     $("#veh-form").addEventListener("submit", function (ev) { ev.preventDefault(); save(); });
     $("#f-photos").addEventListener("change", function (ev) { addFiles(ev.target.files); ev.target.value = ""; });
-    if (token && configured()) enterApp();
+    // Session enregistrée : on la rafraîchit avant d'entrer (sinon retour à la connexion).
+    if (token && configured()) {
+      doRefresh().then(function () { enterApp(); }).catch(function () { clearSession(); });
+    }
   }
   if (document.readyState !== "loading") init();
   else document.addEventListener("DOMContentLoaded", init);
