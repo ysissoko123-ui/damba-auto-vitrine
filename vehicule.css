@@ -1,0 +1,25 @@
+/* Damba Auto — page véhicule (fiche + galerie photos). */
+.vh{position:sticky;top:0;z-index:10;background:rgba(10,11,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bord)}
+.vh-in{display:flex;align-items:center;gap:10px;height:60px}
+.vh-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--blanc)}
+.vh-brand img{width:40px;height:40px;border-radius:50%}
+.vh-brand b{letter-spacing:.06em}
+.vh-brand span{font-size:.85rem;color:var(--gris)}
+.vh-grow{flex:1}
+main.wrap{padding-top:26px;padding-bottom:40px}
+.vh-cat{color:var(--or);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;margin:0 0 .3rem}
+main h1{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 .3rem}
+.vh-statut{display:inline-block;font-size:.75rem;padding:.18rem .6rem;border-radius:999px;border:1px solid var(--bord);color:var(--gris);margin:0 0 1rem}
+.gallery{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.6rem;margin-bottom:1.4rem}
+.gallery .ph{flex:0 0 auto;scroll-snap-align:start;border-radius:12px;overflow:hidden;border:1px solid var(--bord);background:#111}
+.gallery .ph img{display:block;height:min(58vw,380px);width:auto;max-width:88vw;object-fit:cover}
+.vh-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.vh-specs{list-style:none;margin:0;padding:0;border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.vh-specs li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem .95rem;border-bottom:1px solid var(--bord);background:var(--pan)}
+.vh-specs li:last-child{border-bottom:0}
+.vh-specs span{color:var(--gris);font-size:.85rem}
+.vh-desc{color:#cfd2d8;line-height:1.6}
+.vh-cta .btn{display:block;text-align:center;margin-top:.6rem}
+.vh-note{color:var(--gris);font-size:.8rem;margin-top:.9rem}
+.vh-foot{border-top:1px solid var(--bord);margin-top:2rem;padding:1.4rem 18px;color:var(--gris);font-size:.85rem}
+@media(max-width:760px){.vh-grid{grid-template-columns:1fr}}

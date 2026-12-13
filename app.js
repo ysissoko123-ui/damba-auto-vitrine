@@ -39,6 +39,14 @@
     return (v && Array.isArray(v.photos)) ? v.photos.filter(Boolean).slice(0, MAXPH) : [];
   }
 
+  function slugify(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function slugOf(v) {
+    return slugify(v.marque) + "-" + slugify(v.modele) + "-" + (v.annee || "") + "-" + String(v.id || "").slice(0, 6);
+  }
+
   /* ---------------- donnees ---------------- */
   function sbReady() {
     return SB.url && SB.anonKey &&
@@ -133,7 +141,11 @@
 
     var body = el("div", "body");
     body.appendChild(el("div", "cat", v.categorie || ""));
-    body.appendChild(el("h3", null, v.marque + " " + v.modele));
+    var h3 = el("h3");
+    var tlink = el("a", null, v.marque + " " + v.modele);
+    tlink.href = "v/" + slugOf(v) + ".html";
+    h3.appendChild(tlink);
+    body.appendChild(h3);
 
     var specs = el("div", "specs");
     [v.annee, (v.km ? (v.km / 1000) + " 000 km" : null), v.energie, v.boite, v.etat]

@@ -1,0 +1,34 @@
+name: Pages véhicules (fiches + sitemap)
+
+# Regénère une page statique par véhicule (et le sitemap) depuis Supabase.
+on:
+  schedule:
+    - cron: "23 5 * * *"      # tous les jours ~05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Générer les fiches véhicules
+        env:
+          SITE_URL: https://ysissoko123-ui.github.io/damba-auto-vitrine
+        run: python tools/generate_pages.py
+      - name: Publier les changements
+        run: |
+          git config user.name "damba-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add v sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "Fiches véhicules : mise à jour automatique"
+            git push
+          fi
