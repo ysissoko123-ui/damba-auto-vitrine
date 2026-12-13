@@ -51,9 +51,14 @@ create policy "vehicules_ecriture_admin"
   on public.vehicules for all to authenticated
   using (public.est_admin()) with check (public.est_admin());
 
--- Déclarer l'admin principal (remplacer l'email si besoin)
+-- Déclarer les administrateurs (adapter la liste si besoin)
 insert into public.admins(user_id)
-select id from auth.users where email = 'dambaauto2003@gmail.com'
+select id from auth.users
+ where email in (
+   'dambaauto2003@gmail.com',        -- compte pro
+   'ysissoko123@gmail.com',          -- Yacouba
+   'amadou.sissoko_9403@gmail.com'   -- Amadou (frère)
+ )
 on conflict (user_id) do nothing;
 
 -- 3) Stockage des photos (compartiment public) ---------------
