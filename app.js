@@ -15,7 +15,7 @@
 
   var vehicules = window.DAMBA_VEHICULES || [];
   var locations = window.DAMBA_LOCATION || [];
-  var etat = { q: "", marque: "", categorie: "", budget: "", energie: "" };
+  var etat = { q: "", marque: "", categorie: "", energie: "" };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -64,20 +64,19 @@
       .filter(Boolean).forEach(function (t) { specs.appendChild(el("span", null, String(t))); });
     body.appendChild(specs);
 
-    var price = el("div", "price");
-    var val = el("div", "val");
-    val.appendChild(document.createTextNode(fcfa(v.prix)));
-    val.appendChild(el("small", null, v.prix == null ? "" : "prix indicatif · à confirmer"));
-    price.appendChild(val);
+    var actions = el("div", "price");
+    var call = el("a", "btn btn-or btn-sm", "Appeler le commercial");
+    call.href = "tel:+22376743473";
+    actions.appendChild(call);
 
     var msg = "Bonjour Damba Auto, je suis interesse par le " + v.marque + " " + v.modele +
       " (" + v.annee + "). Pouvez-vous m'envoyer plus d'informations ?";
-    var a = el("a", "btn btn-or btn-sm", "Détails");
+    var a = el("a", "btn btn-ghost btn-sm", "WhatsApp");
     a.href = waLink(msg);
     a.target = "_blank";
     a.rel = "noopener";
-    price.appendChild(a);
-    body.appendChild(price);
+    actions.appendChild(a);
+    body.appendChild(actions);
 
     card.appendChild(body);
     return card;
@@ -91,12 +90,6 @@
     if (etat.marque && v.marque !== etat.marque) return false;
     if (etat.categorie && v.categorie !== etat.categorie) return false;
     if (etat.energie && v.energie !== etat.energie) return false;
-    if (etat.budget) {
-      var parts = etat.budget.split("-");
-      var lo = parseInt(parts[0], 10) * 1000000;
-      var hi = parts[1] ? parseInt(parts[1], 10) * 1000000 : Infinity;
-      if (v.prix == null || v.prix < lo || v.prix > hi) return false;
-    }
     return true;
   }
 
@@ -164,7 +157,7 @@
     renderVehicules();
     renderLocation();
 
-    var map = { "#f-marque": "marque", "#f-categorie": "categorie", "#f-budget": "budget", "#f-energie": "energie" };
+    var map = { "#f-marque": "marque", "#f-categorie": "categorie", "#f-energie": "energie" };
     Object.keys(map).forEach(function (sel) {
       var node = $(sel);
       if (node) node.addEventListener("change", function () { etat[map[sel]] = node.value; renderVehicules(); });
@@ -176,9 +169,6 @@
       ev.preventDefault();
       var q = $("#hero-q");
       etat.q = q ? q.value.trim() : "";
-      var b = $("#hero-budget");
-      etat.budget = b ? b.value : "";
-      var fb = $("#f-budget"); if (fb) fb.value = etat.budget;
       renderVehicules();
       var cible = $("#vehicules");
       if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });

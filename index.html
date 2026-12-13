@@ -99,16 +99,6 @@
         <label for="hero-q">Marque ou modèle</label>
         <input id="hero-q" type="text" placeholder="Toyota, Hilux, Prado…">
       </div>
-      <div class="field">
-        <label for="hero-budget">Budget</label>
-        <select id="hero-budget">
-          <option value="">Tous les budgets</option>
-          <option value="0-8">Moins de 8 M FCFA</option>
-          <option value="8-15">8 à 15 M FCFA</option>
-          <option value="15-25">15 à 25 M FCFA</option>
-          <option value="25-">Plus de 25 M FCFA</option>
-        </select>
-      </div>
       <button class="btn btn-or go" type="submit">Rechercher</button>
     </form>
   </div>
@@ -133,7 +123,7 @@
       <div>
         <span class="eyebrow">Notre sélection</span>
         <h2>Des véhicules pour la route, la piste et le chantier.</h2>
-        <p class="lead">Berlines, SUV, pick-up, utilitaires, camions et engins : chaque véhicule est choisi pour tenir sur les routes du Mali. Un véhicule vous intéresse ? Écrivez-nous sur WhatsApp, nous vous répondons rapidement.</p>
+        <p class="lead">Berlines, SUV, pick-up, utilitaires, camions et engins : chaque véhicule est choisi pour tenir sur les routes du Mali. Un véhicule vous intéresse ? Appelez le commercial ou écrivez-nous sur WhatsApp, nous vous répondons rapidement.</p>
       </div>
     </div>
 
@@ -142,14 +132,6 @@
         <select id="f-marque"><option value="">Toutes</option></select></div>
       <div class="f"><label for="f-categorie">Catégorie</label>
         <select id="f-categorie"><option value="">Toutes</option></select></div>
-      <div class="f"><label for="f-budget">Budget</label>
-        <select id="f-budget">
-          <option value="">Tous</option>
-          <option value="0-8">Moins de 8 M</option>
-          <option value="8-15">8 à 15 M</option>
-          <option value="15-25">15 à 25 M</option>
-          <option value="25-">Plus de 25 M</option>
-        </select></div>
       <div class="f"><label for="f-energie">Énergie</label>
         <select id="f-energie"><option value="">Toutes</option></select></div>
       <span class="count" id="vehicule-count"></span>
@@ -176,7 +158,7 @@
       <div class="step"><div class="n">03</div><h3>Acompte &amp; commande</h3><p>Après accord, nous lançons l'achat et le transport, et nous vous tenons informé à chaque étape.</p></div>
       <div class="step"><div class="n">04</div><h3>Livraison &amp; plaque</h3><p>Réception, dédouanement, carte grise et livraison jusqu'à votre place. Prêt à rouler.</p></div>
     </div>
-    <p class="note"><b>À savoir :</b> les prix affichés sont des prix de marché indicatifs, <b>hors fret et hors douane</b>. Le prix rendu Bamako est établi au cas par cas, une fois le modèle et l'année confirmés.</p>
+    <p class="note"><b>À savoir :</b> le prix rendu Bamako est établi au cas par cas — véhicule + fret + douane + taxes — une fois le modèle et l'année confirmés. Contactez notre commercial pour une estimation.</p>
   </div>
 </section>
 
@@ -282,7 +264,7 @@
     <form class="form reveal" id="contact-form">
       <div class="row"><label for="c-nom">Votre nom</label><input id="c-nom" type="text" required></div>
       <div class="row"><label for="c-tel">Votre téléphone</label><input id="c-tel" type="tel" required></div>
-      <div class="row"><label for="c-besoin">Votre besoin</label><textarea id="c-besoin" placeholder="Ex. : je cherche un 4x4 diesel, budget 15 M FCFA."></textarea></div>
+      <div class="row"><label for="c-besoin">Votre besoin</label><textarea id="c-besoin" placeholder="Ex. : je cherche un 4x4 diesel pour la ville."></textarea></div>
       <button class="btn btn-or btn-lg full" type="submit">Envoyer sur WhatsApp</button>
       <p class="hint">Votre message s'ouvre directement dans WhatsApp : aucun serveur, aucune donnée conservée par le site.</p>
     </form>
