@@ -1,3 +1,6 @@
+
+/* L'attribut hidden doit toujours gagner sur les display du thème */
+[hidden]{display:none !important}
 /* Damba Auto — back-office. Charte noir / rouge / or. */
 :root{
   --noir:#0a0b0e; --pan:#14161b; --bord:#262a33; --blanc:#f2f3f5;
