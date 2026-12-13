@@ -7,7 +7,7 @@ Ecrit :  services/*.html   (+ met a jour sitemap.xml)
 import os, sys, json, datetime, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = os.environ.get("SITE_URL", "https://ysissoko123-ui.github.io/damba-auto-vitrine").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://damba-auto-vitrine.vercel.app").rstrip("/")
 WA = "22376743473"
 PHONE = "+223" + "76743473"
 

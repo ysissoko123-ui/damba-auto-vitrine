@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ysissoko123-ui.github.io/damba-auto-vitrine/sitemap.xml
+Sitemap: https://damba-auto-vitrine.vercel.app/sitemap.xml
