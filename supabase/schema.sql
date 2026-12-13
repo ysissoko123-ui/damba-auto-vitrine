@@ -24,7 +24,22 @@ create table if not exists public.vehicules (
   ordre        int not null default 0
 );
 
--- 2) Sécurité au niveau ligne (RLS) --------------------------
+-- 2) Administrateurs : qui a le droit d'écrire -----------------
+--    Seuls les comptes listés ici peuvent modifier le catalogue.
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+revoke all on public.admins from anon, authenticated;
+
+create or replace function public.est_admin()
+returns boolean language sql stable security definer set search_path = public
+as $fn$ select exists (select 1 from public.admins where user_id = auth.uid()) $fn$;
+revoke all on function public.est_admin() from public;
+grant execute on function public.est_admin() to authenticated;
+
+-- 2b) Sécurité au niveau ligne (RLS) -------------------------
 alter table public.vehicules enable row level security;
 
 drop policy if exists "vehicules_lecture_publique" on public.vehicules;
@@ -34,7 +49,12 @@ create policy "vehicules_lecture_publique"
 drop policy if exists "vehicules_ecriture_admin" on public.vehicules;
 create policy "vehicules_ecriture_admin"
   on public.vehicules for all to authenticated
-  using (true) with check (true);
+  using (public.est_admin()) with check (public.est_admin());
+
+-- Déclarer l'admin principal (remplacer l'email si besoin)
+insert into public.admins(user_id)
+select id from auth.users where email = 'dambaauto2003@gmail.com'
+on conflict (user_id) do nothing;
 
 -- 3) Stockage des photos (compartiment public) ---------------
 insert into storage.buckets (id, name, public)
@@ -48,17 +68,17 @@ create policy "photos_lecture_publique"
 drop policy if exists "photos_ecriture_admin" on storage.objects;
 create policy "photos_ecriture_admin"
   on storage.objects for insert to authenticated
-  with check (bucket_id = 'vehicules');
+  with check (bucket_id = 'vehicules' and public.est_admin());
 
 drop policy if exists "photos_maj_admin" on storage.objects;
 create policy "photos_maj_admin"
   on storage.objects for update to authenticated
-  using (bucket_id = 'vehicules');
+  using (bucket_id = 'vehicules' and public.est_admin());
 
 drop policy if exists "photos_suppression_admin" on storage.objects;
 create policy "photos_suppression_admin"
   on storage.objects for delete to authenticated
-  using (bucket_id = 'vehicules');
+  using (bucket_id = 'vehicules' and public.est_admin());
 
 -- 4) Catalogue de départ (les 8 véhicules actuels) -----------
 --    Sans prix. Photos vides : l'illustration de secours s'affiche.
