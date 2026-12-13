@@ -364,3 +364,11 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 /* titre de carte cliquable (lien vers la fiche) */
 .card h3 a{color:inherit;text-decoration:none}
 .card h3 a:hover{color:var(--or)}
+
+/* --- FAQ --- */
+.faq{border:1px solid var(--bord);border-radius:12px;background:#14161b;margin:.55rem 0;padding:.15rem 1rem}
+.faq summary{cursor:pointer;font-weight:600;padding:.85rem 0;list-style:none;position:relative;padding-right:1.6rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:.2rem;top:.8rem;color:var(--or);font-weight:700}
+.faq[open] summary::after{content:"–"}
+.faq p{color:var(--gris-2, #9aa1ad);margin:.1rem 0 1rem;line-height:1.65}
