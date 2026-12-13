@@ -47,18 +47,28 @@
       });
     });
   }
-  // fetch authentifié : rafraîchit automatiquement une fois en cas de 401/403.
+  // fetch authentifié : rafraîchit le jeton et réessaie une fois
+  // (401/403, mais aussi 400 renvoyé par Storage pour un jeton expiré, ou coupure réseau).
   function authedFetch(url, opts, isRetry) {
     opts = opts || {};
     var headers = Object.assign({}, opts.headers || {});
     headers.apikey = SB.anonKey;
     if (token) headers.Authorization = "Bearer " + token;
     return fetch(url, { method: opts.method || "GET", headers: headers, body: opts.body }).then(function (r) {
-      if ((r.status === 401 || r.status === 403) && !isRetry) {
-        return doRefresh().then(function () { return authedFetch(url, opts, true); })
+      if ((r.status === 400 || r.status === 401 || r.status === 403) && !isRetry) {
+        return doRefresh()
+          .then(function () { return authedFetch(url, opts, true); })
           .catch(function () { logout(); throw new Error("Session expirée, reconnecte-toi."); });
       }
       return r;
+    }, function (err) {
+      // Échec réseau (connexion coupée pendant l'envoi…) : on réessaie une fois.
+      if (!isRetry) {
+        return doRefresh()
+          .then(function () { return authedFetch(url, opts, true); })
+          .catch(function () { throw err; });
+      }
+      throw err;
     });
   }
 
@@ -198,16 +208,46 @@
     if (list.length > reste) msg($("#form-msg"), "Maximum " + MAXPHOTOS + " photos. Les photos en trop ont été ignorées.", "err");
     renderSlots();
   }
+  // Réduit + compresse la photo dans le navigateur (essentiel en connexion faible).
+  function compressImage(file) {
+    return new Promise(function (resolve) {
+      try {
+        if (!file.type || file.type.indexOf("image/") !== 0 || file.type === "image/gif") { resolve(file); return; }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          try {
+            var max = 1600;
+            var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            var cw = Math.round(img.naturalWidth * scale), ch = Math.round(img.naturalHeight * scale);
+            var canvas = document.createElement("canvas");
+            canvas.width = cw; canvas.height = ch;
+            canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            canvas.toBlob(function (blob) {
+              if (!blob || blob.size >= file.size) { resolve(file); return; }
+              var name = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
+              resolve(new File([blob], name, { type: "image/jpeg" }));
+            }, "image/jpeg", 0.82);
+          } catch (e) { resolve(file); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      } catch (e) { resolve(file); }
+    });
+  }
   function uploadOne(file) {
-    var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    var path = "v/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + (ext || "jpg");
-    return authedFetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + path, {
-      method: "POST",
-      headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
-      body: file
-    }).then(function (r) {
-      if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo : " + t); });
-      return SB.url + "/storage/v1/object/public/" + BUCKET + "/" + path;
+    return compressImage(file).then(function (f) {
+      var ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      var path = "v/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + (ext || "jpg");
+      return authedFetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + path, {
+        method: "POST",
+        headers: { "Content-Type": f.type || "application/octet-stream", "x-upsert": "true" },
+        body: f
+      }).then(function (r) {
+        if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo : " + t); });
+        return SB.url + "/storage/v1/object/public/" + BUCKET + "/" + path;
+      });
     });
   }
   function deleteFile(url) {
