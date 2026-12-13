@@ -16,7 +16,6 @@
   var MAXPH = 10;
 
   var vehicules = window.DAMBA_VEHICULES || [];
-  var locations = window.DAMBA_LOCATION || [];
   var etat = { q: "", marque: "", categorie: "", energie: "" };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -214,36 +213,10 @@
     opter($("#f-energie"), uniq("energie"));
   }
 
-  /* ---------------- location ---------------- */
-  function renderLocation() {
-    var grid = $("#location-grid");
-    if (!grid) return;
-    locations.forEach(function (v) {
-      var c = el("article", "loc");
-      var thumb = el("div", "thumb");
-      var img = el("img");
-      img.src = imgFor(v.img); img.alt = v.marque + " " + v.modele; img.loading = "lazy";
-      thumb.appendChild(img); c.appendChild(thumb);
-      var body = el("div", "body");
-      body.appendChild(el("h3", null, v.marque + " " + v.modele));
-      body.appendChild(el("div", "u", v.usage || ""));
-      body.appendChild(el("p", null, v.description || ""));
-      var tag = el("span", "tag", v.avecChauffeur ? "Avec ou sans chauffeur" : "Sans chauffeur");
-      body.appendChild(tag);
-      var a = el("a", "btn btn-ghost btn-sm", "Demander un devis");
-      a.href = waLink("Bonjour Damba Auto, je souhaite louer un " + v.marque + " " + v.modele + " (" + v.annee + ").");
-      a.target = "_blank"; a.rel = "noopener";
-      body.appendChild(a);
-      c.appendChild(body);
-      grid.appendChild(c);
-    });
-  }
-
   /* ---------------- interactions ---------------- */
   function wire() {
     remplirFiltres();
     renderVehicules();
-    renderLocation();
 
     var map = { "#f-marque": "marque", "#f-categorie": "categorie", "#f-energie": "energie" };
     Object.keys(map).forEach(function (sel) {

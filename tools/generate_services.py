@@ -58,12 +58,13 @@ SERVICES = [
   "wa": "Bonjour Damba Auto, je souhaite louer un véhicule. Pouvez-vous me donner vos tarifs ?",
   "lead": "Besoin d'un véhicule pour quelques jours, une mission ou un déplacement ? Damba Auto SARL loue des berlines, SUV 4x4, pick-up et utilitaires, <strong>avec ou sans chauffeur</strong>, à la journée ou à la mission.",
   "sections": [
-    ("Notre parc de location",
-     "<ul><li><strong>Toyota Land Cruiser Prado</strong> — notre 4x4 le plus demandé pour les missions hors de Bamako.</li>"
-     "<li><strong>Toyota Hilux</strong> — pick-up 4x4 pour les chantiers et le transport.</li>"
-     "<li><strong>Toyota Corolla</strong> — berline économique pour la ville.</li>"
-     "<li><strong>Hyundai Tucson</strong> — SUV confortable et climatisé.</li>"
-     "<li><strong>Renault Kangoo</strong> — utilitaire pour les livraisons et déménagements.</li></ul>"),
+    ("Types de véhicules disponibles",
+     "<ul><li><strong>Berlines</strong> — économiques, pour la ville et les rendez-vous.</li>"
+     "<li><strong>SUV et 4x4</strong> — pour la route comme pour la piste, en famille ou en mission.</li>"
+     "<li><strong>Pick-up</strong> — pour les chantiers et le transport de matériel.</li>"
+     "<li><strong>Utilitaires</strong> — pour les livraisons et les déménagements.</li></ul>"
+     "<p>Avec ou sans chauffeur, à la journée ou à la mission. Contactez-nous pour connaître les véhicules "
+     "actuellement disponibles à la location.</p>"),
     ("Idéal pour",
      "<ul><li>Missions et déplacements hors de Bamako</li><li>Chantiers et transport de matériel</li>"
      "<li>Séminaires, visites et délégations</li><li>Familles et séjours</li></ul>"),

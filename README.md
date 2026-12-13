@@ -34,7 +34,6 @@ admin.html/.css/.js     back-office
 supabase/schema.sql     création de la base + stockage + catalogue de départ
 .github/workflows/      garde en éveil Supabase (ping quotidien)
 data/vehicules.js       catalogue de secours (si Supabase indisponible)
-data/location.js        parc de location
 img/, icons/            images et icônes
 _headers, robots.txt, sitemap.xml, manifest.webmanifest, make_images.py
 ```
