@@ -32,6 +32,15 @@
     token = null; refresh = null;
     sessionStorage.removeItem("da_token"); sessionStorage.removeItem("da_refresh");
   }
+  // Lecture JSON sûre : Safari lève « The string did not match the expected pattern »
+  // quand on appelle .json() sur une réponse vide ou non-JSON (page d'erreur HTML).
+  function readJSON(r) {
+    return r.text().then(function (t) {
+      if (!t) return null;
+      try { return JSON.parse(t); }
+      catch (e) { throw new Error("Réponse inattendue du serveur (HTTP " + r.status + ")."); }
+    });
+  }
   // Rafraîchit le jeton d'accès (valable 1 h) à partir du refresh token.
   function doRefresh() {
     if (!refresh) return Promise.reject(new Error("no-refresh"));
@@ -40,7 +49,7 @@
       headers: { apikey: SB.anonKey, "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refresh })
     }).then(function (r) {
-      return r.json().then(function (d) {
+      return readJSON(r).then(function (d) {
         if (!r.ok || !d.access_token) throw new Error("refresh-failed");
         setSession(d);
         return token;
@@ -78,7 +87,7 @@
     return authedFetch(SB.url + path, opts).then(function (r) {
       if (r.status === 401 || r.status === 403) { logout(); throw new Error("Session expirée, reconnecte-toi."); }
       if (!r.ok) return r.text().then(function (t) { throw new Error(t || ("Erreur " + r.status)); });
-      return r.status === 204 ? null : r.json();
+      return r.status === 204 ? null : readJSON(r);
     });
   }
 
@@ -89,7 +98,7 @@
       headers: { apikey: SB.anonKey, "Content-Type": "application/json" },
       body: JSON.stringify({ email: email, password: password })
     }).then(function (r) {
-      return r.json().then(function (d) {
+      return readJSON(r).then(function (d) {
         if (!r.ok) throw new Error(d.error_description || d.msg || d.error || "Connexion refusée.");
         setSession(d);
       });
@@ -245,7 +254,7 @@
         headers: { "Content-Type": f.type || "application/octet-stream", "x-upsert": "true" },
         body: f
       }).then(function (r) {
-        if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo : " + t); });
+        if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo (HTTP " + r.status + ") : " + String(t).slice(0, 200)); });
         return SB.url + "/storage/v1/object/public/" + BUCKET + "/" + path;
       });
     });
