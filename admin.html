@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
+<title>Damba Auto — Back-office</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topline">
+    <span class="brand"><b>DAMBA AUTO</b> · Back-office</span>
+    <span class="grow"></span>
+    <a class="lnk" href="index.html" target="_blank" rel="noopener">Voir le site ↗</a>
+    <button id="logout" class="btn ghost" hidden>Déconnexion</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1) Connexion -->
+  <section id="login" class="card">
+    <h1>Connexion administrateur</h1>
+    <p class="muted">Connecte-toi avec ton compte créé dans Supabase.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Se connecter</button>
+      <p id="login-msg" class="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 2) Application -->
+  <section id="app" hidden>
+    <div class="toolbar">
+      <h1 id="form-title">Ajouter un véhicule</h1>
+      <span class="grow"></span>
+      <button id="new" class="btn ghost" type="button">Nouveau</button>
+    </div>
+
+    <form id="veh-form" class="card" autocomplete="off">
+      <div class="grid2">
+        <div><label for="f-marque">Marque *</label><input id="f-marque" required placeholder="Toyota"></div>
+        <div><label for="f-modele">Modèle *</label><input id="f-modele" required placeholder="Hilux"></div>
+        <div><label for="f-annee">Année</label><input id="f-annee" type="number" inputmode="numeric" min="1980" max="2100" placeholder="2020"></div>
+        <div><label for="f-km">Kilométrage</label><input id="f-km" type="number" inputmode="numeric" min="0" placeholder="60000"></div>
+        <div><label for="f-categorie">Catégorie</label>
+          <select id="f-categorie">
+            <option value="">—</option>
+            <option>Berline</option><option>SUV</option><option>Pick-up</option>
+            <option>Utilitaire</option><option>Camion</option><option>Engin</option>
+          </select></div>
+        <div><label for="f-energie">Énergie</label>
+          <select id="f-energie">
+            <option value="">—</option>
+            <option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option>
+          </select></div>
+        <div><label for="f-boite">Boîte</label>
+          <select id="f-boite"><option value="">—</option><option>Manuelle</option><option>Automatique</option></select></div>
+        <div><label for="f-etat">État</label><input id="f-etat" placeholder="Très bon"></div>
+        <div><label for="f-statut">Statut</label>
+          <select id="f-statut"><option>Disponible</option><option>Réservé</option><option>Vendu</option></select></div>
+        <div><label for="f-img">Illustration (si pas de photo)</label>
+          <select id="f-img">
+            <option value="berline">Berline</option><option value="suv">SUV</option>
+            <option value="pickup">Pick-up</option><option value="utilitaire">Utilitaire</option>
+            <option value="camion">Camion</option><option value="engin">Engin</option>
+          </select></div>
+        <div><label for="f-ordre">Ordre d'affichage</label><input id="f-ordre" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+        <div class="check"><label><input id="f-nouveau" type="checkbox"> Marquer comme « Nouveau »</label></div>
+      </div>
+
+      <label for="f-description">Description</label>
+      <textarea id="f-description" rows="3" placeholder="Une phrase de présentation…"></textarea>
+
+      <label>Photos (jusqu'à 7)</label>
+      <input id="f-photos" type="file" accept="image/*" multiple>
+      <p class="muted small">Sur téléphone, tu peux prendre la photo directement. Ajoute jusqu'à 7 photos.</p>
+      <div id="photo-slots" class="slots"></div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Enregistrer</button>
+        <button id="cancel" class="btn ghost" type="button">Annuler</button>
+      </div>
+      <p id="form-msg" class="msg" role="alert"></p>
+    </form>
+
+    <h2 class="list-title">Catalogue (<span id="count">0</span>)</h2>
+    <div id="list" class="list"></div>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

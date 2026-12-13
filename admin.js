@@ -1,0 +1,241 @@
+/* ============================================================
+   Damba Auto — back-office (Supabase REST, aucune dépendance).
+   Connexion email/mot de passe, ajout/modification de véhicules,
+   photos (jusqu'à 7) dans Supabase Storage.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var SB = window.DAMBA_SUPABASE || {};
+  var BUCKET = SB.bucket || "vehicules";
+  var MAXPHOTOS = 7;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function msg(node, text, kind) { node.textContent = text || ""; node.className = "msg" + (kind ? " " + kind : ""); }
+
+  var token = sessionStorage.getItem("da_token") || null;
+  var state = { editing: null, photos: [], original: [], files: [] };
+
+  function configured() {
+    return SB.url && SB.anonKey && SB.url.indexOf("supabase.co") !== -1 &&
+      SB.anonKey.indexOf("VOTRE") !== 0;
+  }
+
+  /* ---------- appels bas niveau ---------- */
+  function authHeaders(json) {
+    var h = { apikey: SB.anonKey };
+    if (token) h.Authorization = "Bearer " + token;
+    if (json) h["Content-Type"] = "application/json";
+    return h;
+  }
+  function rest(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign(authHeaders(!!opts.body), opts.headers || {});
+    return fetch(SB.url + path, opts).then(function (r) {
+      if (r.status === 401 || r.status === 403) { logout(); throw new Error("Session expirée, reconnecte-toi."); }
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t || ("Erreur " + r.status)); });
+      return r.status === 204 ? null : r.json();
+    });
+  }
+
+  /* ---------- connexion ---------- */
+  function login(email, password) {
+    return fetch(SB.url + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: SB.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error_description || d.msg || d.error || "Connexion refusée.");
+        token = d.access_token;
+        sessionStorage.setItem("da_token", token);
+      });
+    });
+  }
+  function logout() {
+    token = null; sessionStorage.removeItem("da_token");
+    $("#app").hidden = true; $("#login").hidden = false; $("#logout").hidden = true;
+  }
+  function enterApp() {
+    $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false;
+    resetForm(); loadList();
+  }
+
+  /* ---------- liste ---------- */
+  function loadList() {
+    return rest("/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc")
+      .then(function (rows) { renderList(rows || []); })
+      .catch(function (e) { msg($("#form-msg"), e.message, "err"); });
+  }
+  function renderList(rows) {
+    $("#count").textContent = rows.length;
+    var box = $("#list"); box.textContent = "";
+    if (!rows.length) { var e1 = document.createElement("p"); e1.className = "muted"; e1.textContent = "Aucun véhicule. Clique « Nouveau »."; box.appendChild(e1); return; }
+    rows.forEach(function (v) {
+      var row = document.createElement("div"); row.className = "row";
+      var img = document.createElement("img");
+      img.src = (v.photos && v.photos[0]) ? v.photos[0] : ("img/" + (v.img || "berline") + ".svg");
+      img.alt = "";
+      var info = document.createElement("div"); info.className = "info";
+      var b = document.createElement("b"); b.textContent = v.marque + " " + v.modele + " · " + (v.annee || "");
+      var meta = document.createElement("span");
+      meta.textContent = [v.categorie, v.energie, v.etat, (v.photos ? v.photos.length : 0) + " photo(s)"].filter(Boolean).join(" · ");
+      var pill = document.createElement("span");
+      pill.className = "pill " + (v.statut === "Vendu" ? "vendu" : v.statut === "Réservé" ? "reserve" : "");
+      pill.textContent = v.statut || "Disponible";
+      info.appendChild(b); info.appendChild(meta); info.appendChild(document.createTextNode(" ")); info.appendChild(pill);
+      var acts = document.createElement("div"); acts.className = "acts";
+      var edit = document.createElement("button"); edit.className = "btn ghost sm"; edit.type = "button"; edit.textContent = "Modifier";
+      edit.addEventListener("click", function () { editRow(v); });
+      var del = document.createElement("button"); del.className = "btn danger sm"; del.type = "button"; del.textContent = "Supprimer";
+      del.addEventListener("click", function () { removeRow(v); });
+      acts.appendChild(edit); acts.appendChild(del);
+      row.appendChild(img); row.appendChild(info); row.appendChild(acts);
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- formulaire ---------- */
+  function resetForm() {
+    state = { editing: null, photos: [], original: [], files: [] };
+    $("#form-title").textContent = "Ajouter un véhicule";
+    $("#veh-form").reset();
+    $("#f-photos").value = "";
+    renderSlots();
+    msg($("#form-msg"), "");
+  }
+  function val(id) { var n = $(id); return n ? n.value.trim() : ""; }
+  function editRow(v) {
+    state.editing = v.id;
+    state.photos = (v.photos || []).slice();
+    state.original = (v.photos || []).slice();
+    state.files = [];
+    $("#form-title").textContent = "Modifier : " + v.marque + " " + v.modele;
+    $("#f-marque").value = v.marque || ""; $("#f-modele").value = v.modele || "";
+    $("#f-annee").value = v.annee || ""; $("#f-km").value = v.km || "";
+    $("#f-categorie").value = v.categorie || ""; $("#f-energie").value = v.energie || "";
+    $("#f-boite").value = v.boite || ""; $("#f-etat").value = v.etat || "";
+    $("#f-statut").value = v.statut || "Disponible"; $("#f-img").value = v.img || "berline";
+    $("#f-ordre").value = v.ordre || 0; $("#f-nouveau").checked = !!v.nouveau;
+    $("#f-description").value = v.description || "";
+    $("#f-photos").value = ""; renderSlots();
+    msg($("#form-msg"), "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function readForm() {
+    return {
+      marque: val("#f-marque"), modele: val("#f-modele"),
+      annee: $("#f-annee").value ? parseInt($("#f-annee").value, 10) : null,
+      km: $("#f-km").value ? parseInt($("#f-km").value, 10) : null,
+      categorie: val("#f-categorie") || null, energie: val("#f-energie") || null,
+      boite: val("#f-boite") || null, etat: val("#f-etat") || null,
+      statut: val("#f-statut") || "Disponible", img: val("#f-img") || "berline",
+      ordre: $("#f-ordre").value ? parseInt($("#f-ordre").value, 10) : 0,
+      nouveau: $("#f-nouveau").checked, description: val("#f-description") || null
+    };
+  }
+
+  /* ---------- photos ---------- */
+  function renderSlots() {
+    var box = $("#photo-slots"); box.textContent = "";
+    state.photos.forEach(function (u, i) {
+      var d = document.createElement("div"); d.className = "slot";
+      var im = document.createElement("img"); im.src = u; d.appendChild(im);
+      var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "en ligne"; d.appendChild(tag);
+      var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.textContent = "✕";
+      x.title = "Retirer"; x.addEventListener("click", function () { state.photos.splice(i, 1); renderSlots(); });
+      d.appendChild(x); box.appendChild(d);
+    });
+    state.files.forEach(function (f, i) {
+      var d = document.createElement("div"); d.className = "slot";
+      var im = document.createElement("img"); im.src = URL.createObjectURL(f); d.appendChild(im);
+      var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "à publier"; d.appendChild(tag);
+      var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.textContent = "✕";
+      x.title = "Retirer"; x.addEventListener("click", function () { state.files.splice(i, 1); renderSlots(); });
+      d.appendChild(x); box.appendChild(d);
+    });
+    var n = state.photos.length + state.files.length;
+    if (n === 0) { var e2 = document.createElement("p"); e2.className = "muted small"; e2.textContent = "Aucune photo pour l'instant (l'illustration s'affichera)."; box.appendChild(e2); }
+  }
+  function addFiles(list) {
+    var reste = MAXPHOTOS - state.photos.length - state.files.length;
+    Array.prototype.slice.call(list).slice(0, Math.max(0, reste)).forEach(function (f) {
+      if (f.type.indexOf("image/") === 0) state.files.push(f);
+    });
+    if (list.length > reste) msg($("#form-msg"), "Maximum " + MAXPHOTOS + " photos. Les photos en trop ont été ignorées.", "err");
+    renderSlots();
+  }
+  function uploadOne(file) {
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    var path = "v/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + (ext || "jpg");
+    return fetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + path, {
+      method: "POST",
+      headers: { apikey: SB.anonKey, Authorization: "Bearer " + token, "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("Échec d'envoi d'une photo : " + t); });
+      return SB.url + "/storage/v1/object/public/" + BUCKET + "/" + path;
+    });
+  }
+  function deleteFile(url) {
+    var marker = "/storage/v1/object/public/" + BUCKET + "/";
+    var i = url.indexOf(marker); if (i === -1) return Promise.resolve();
+    var p = url.slice(i + marker.length);
+    return fetch(SB.url + "/storage/v1/object/" + BUCKET + "/" + p, { method: "DELETE", headers: authHeaders() }).catch(function () {});
+  }
+
+  /* ---------- enregistrement ---------- */
+  function save() {
+    var data = readForm();
+    if (!data.marque || !data.modele) { msg($("#form-msg"), "Marque et modèle sont obligatoires.", "err"); return; }
+    var btn = $('#veh-form button[type=submit]'); btn.disabled = true; btn.textContent = "Enregistrement…";
+    msg($("#form-msg"), "");
+    Promise.all(state.files.map(uploadOne)).then(function (urls) {
+      var photos = state.photos.concat(urls).slice(0, MAXPHOTOS);
+      data.photos = photos;
+      var req = state.editing
+        ? rest("/rest/v1/vehicules?id=eq." + state.editing, { method: "PATCH", body: JSON.stringify(data) })
+        : rest("/rest/v1/vehicules", { method: "POST", body: JSON.stringify(data) });
+      return req.then(function () {
+        var removed = state.original.filter(function (u) { return photos.indexOf(u) === -1; });
+        return Promise.all(removed.map(deleteFile));
+      });
+    }).then(function () {
+      msg($("#form-msg"), "Enregistré ✓", "ok");
+      resetForm(); loadList();
+      btn.disabled = false; btn.textContent = "Enregistrer";
+    }).catch(function (e) {
+      msg($("#form-msg"), e.message || "Erreur.", "err");
+      btn.disabled = false; btn.textContent = "Enregistrer";
+    });
+  }
+  function removeRow(v) {
+    if (!confirm("Supprimer définitivement « " + v.marque + " " + v.modele + " » ?")) return;
+    rest("/rest/v1/vehicules?id=eq." + v.id, { method: "DELETE" })
+      .then(function () {
+        return Promise.all((v.photos || []).map(deleteFile));
+      })
+      .then(loadList)
+      .catch(function (e) { msg($("#form-msg"), e.message, "err"); });
+  }
+
+  /* ---------- câblage ---------- */
+  function init() {
+    $("#login-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!configured()) { msg($("#login-msg"), "config.js n'est pas encore rempli (URL + clé Supabase).", "err"); return; }
+      msg($("#login-msg"), "Connexion…");
+      login($("#email").value.trim(), $("#password").value)
+        .then(function () { msg($("#login-msg"), ""); enterApp(); })
+        .catch(function (e) { msg($("#login-msg"), e.message || "Connexion refusée.", "err"); });
+    });
+    $("#logout").addEventListener("click", logout);
+    $("#new").addEventListener("click", resetForm);
+    $("#cancel").addEventListener("click", resetForm);
+    $("#veh-form").addEventListener("submit", function (ev) { ev.preventDefault(); save(); });
+    $("#f-photos").addEventListener("change", function (ev) { addFiles(ev.target.files); ev.target.value = ""; });
+    if (token && configured()) enterApp();
+  }
+  if (document.readyState !== "loading") init();
+  else document.addEventListener("DOMContentLoaded", init);
+})();
