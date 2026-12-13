@@ -7,7 +7,7 @@ import et entretien de véhicules. Statique, sans dépendance, sans serveur.
 
 - Hero plein écran avec la photo du showroom, titre et recherche rapide.
 - Bandeau des 4 activités (vente, location, import/dédouanement, pièces & entretien).
-- **Notre sélection** : grille de véhicules filtrable (marque, catégorie, budget, énergie).
+- **Notre sélection** : grille de véhicules filtrable (marque, catégorie, énergie). **Aucun prix affiché** : chaque carte propose « Appeler le commercial » et WhatsApp.
 - **Import sur commande** : 4 étapes, du choix à la plaque (note honnête sur fret/douane).
 - **Location** : parc de véhicules, avec ou sans chauffeur.
 - **Showroom**, **services**, **contact** (téléphones, e-mail, adresse, horaires).
@@ -35,8 +35,10 @@ make_images.py          régénère les illustrations SVG
 ## Modifier le contenu
 
 - **Véhicules** : éditer `data/vehicules.js` (et `data/vehicules.json`).
-  Champs : `marque, modele, annee, categorie, prix (FCFA), km, energie, boite, etat,
-  img (berline|suv|pickup|utilitaire|camion|engin), nouveau, statut`.
+  Champs : `marque, modele, annee, categorie, km, energie, boite, etat,
+  img (berline|suv|pickup|utilitaire|camion|engin), nouveau, statut`. Le champ `prix`
+  a été retiré (aucun prix public).
+- **Numéro du commercial** (bouton « Appeler ») : `app.js`, carte véhicule, `call.href`.
 - **Location** : `data/location.js`. `prixJour: null` affiche « Tarif sur demande ».
 - **Numéro WhatsApp** : `app.js`, bloc `CONFIG` (`whatsapp: '22376743473'`).
 - **Couleurs** : variables `:root` en haut de `styles.css`.
