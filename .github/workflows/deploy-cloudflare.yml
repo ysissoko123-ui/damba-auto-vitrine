@@ -1,0 +1,48 @@
+name: Deploy Cloudflare (site vitrine)
+
+# Chaque modification poussee sur main part automatiquement sur Cloudflare.
+# Le site est servi uniquement depuis https://damba-auto.damba-auto.workers.dev
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "tools/**"
+      - "supabase/**"
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un seul deploiement a la fois : on annule la file si un nouveau push arrive.
+concurrency:
+  group: deploy-cloudflare-damba-auto
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Tant que le jeton n'est pas installe, le deploiement est simplement ignore
+      # au lieu de faire echouer le workflow dans le vide.
+      - name: Verifier le jeton Cloudflare
+        id: jeton
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "pret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deploiement ignore::Le secret CLOUDFLARE_API_TOKEN n'est pas encore configure."
+          fi
+
+      - name: Deployer sur Cloudflare
+        if: steps.jeton.outputs.pret == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 7d682bd45de67e4ff24e2e571b523200
+          command: deploy
