@@ -271,6 +271,19 @@
   function boot() {
     loadVehicules().then(function (list) { vehicules = list; wire(); });
   }
+
+  // PWA : enregistre le service worker (installation sur l'ecran d'accueil + hors ligne).
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    var https = location.protocol === "https:";
+    var local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (!https && !local) return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  registerServiceWorker();
   if (document.readyState !== "loading") boot();
   else document.addEventListener("DOMContentLoaded", boot);
 })();
