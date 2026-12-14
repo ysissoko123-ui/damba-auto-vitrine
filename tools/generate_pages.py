@@ -8,7 +8,7 @@ Regenere :  v/<slug>.html  et  sitemap.xml
 import json, os, re, sys, unicodedata, datetime, urllib.request, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = os.environ.get("SITE_URL", "https://damba-auto-vitrine.vercel.app").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://damba-auto.damba-auto.workers.dev").rstrip("/")
 WA = "22376743473"
 PHONE = "+223" + "76743473"
 

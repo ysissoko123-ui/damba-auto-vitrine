@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - name: Générer les fiches véhicules
         env:
-          SITE_URL: https://damba-auto-vitrine.vercel.app
+          SITE_URL: https://damba-auto.damba-auto.workers.dev
         run: python tools/generate_pages.py
       - name: Publier les changements
         run: |

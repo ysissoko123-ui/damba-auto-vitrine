@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://damba-auto-vitrine.vercel.app/sitemap.xml
+Sitemap: https://damba-auto.damba-auto.workers.dev/sitemap.xml
