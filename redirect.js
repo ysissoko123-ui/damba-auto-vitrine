@@ -12,7 +12,7 @@
     for (var i = 0; i < anciens.length; i++) {
       if (h === anciens[i]) {
         var p = location.pathname.replace(/^\/damba-auto-vitrine/, "");
-        location.replace("https://damba-auto.damba-auto.workers.dev" + p + location.search + location.hash);
+        location.replace("https://dambaauto.com" + p + location.search + location.hash);
         return;
       }
     }

@@ -1,7 +1,7 @@
 name: Deploy Cloudflare (site vitrine)
 
 # Chaque modification poussee sur main part automatiquement sur Cloudflare.
-# Le site est servi uniquement depuis https://damba-auto.damba-auto.workers.dev
+# Le site est servi uniquement depuis https://dambaauto.com
 on:
   push:
     branches: [main]

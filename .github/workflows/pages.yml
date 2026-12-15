@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Générer les fiches véhicules
         env:
-          SITE_URL: https://damba-auto.damba-auto.workers.dev
+          SITE_URL: https://dambaauto.com
         run: python tools/generate_pages.py
       - name: Publier les changements
         run: |

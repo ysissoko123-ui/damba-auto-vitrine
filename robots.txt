@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://damba-auto.damba-auto.workers.dev/sitemap.xml
+Sitemap: https://dambaauto.com/sitemap.xml
