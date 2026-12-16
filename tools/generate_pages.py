@@ -82,9 +82,9 @@ TEMPLATE = """<!doctype html>
 <body>
 <header class="vh">
   <div class="wrap vh-in">
-    <a class="vh-brand" href="../index.html"><img src="../img/logo-rond.png" alt="Damba Auto SARL"><span><b>DAMBA AUTO</b> SARL</span></a>
+    <a class="vh-brand" href="../"><img src="../img/logo-rond.png" alt="Damba Auto SARL"><span><b>DAMBA AUTO</b> SARL</span></a>
     <span class="vh-grow"></span>
-    <a class="btn btn-ghost btn-sm" href="../index.html#vehicules">← Catalogue</a>
+    <a class="btn btn-ghost btn-sm" href="../#vehicules">← Catalogue</a>
   </div>
 </header>
 <main class="wrap">
@@ -120,7 +120,7 @@ def render(v):
     co = LOURD if g == "lourd" else (PIECES if g == "pieces" else LEGER)
     fixe = FIXE_PIECES if g == "pieces" else FIXE_VEH
     fixe_label = "20 25 75 73" if g == "pieces" else "20 23 08 10"
-    url = "%s/v/%s.html" % (SITE, slug)
+    url = "%s/v/%s" % (SITE, slug)
     nom = "%s %s" % (v["marque"], v["modele"])
     titre = "%s %s %s — Damba Auto Bamako" % (v["marque"], v["modele"], v.get("annee") or "")
     long_desc = v.get("description") or ("%s %s %s disponible chez Damba Auto SARL à Bamako."
@@ -175,10 +175,10 @@ def main():
         slug, html = render(v)
         with open(os.path.join(vdir, slug + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(html)
-        urls.append(("%s/v/%s.html" % (SITE, slug), "0.8"))
+        urls.append(("%s/v/%s" % (SITE, slug), "0.8"))
     for slug in ("vente-vehicules-bamako", "location-vehicules-bamako",
                  "import-vehicules-mali", "pieces-detachees-entretien-bamako"):
-        urls.append(("%s/services/%s.html" % (SITE, slug), "0.7"))
+        urls.append(("%s/services/%s" % (SITE, slug), "0.7"))
     today = datetime.date.today().isoformat()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

@@ -172,9 +172,9 @@ TPL = """<!doctype html>
 <body class="svc">
 <header class="vh">
   <div class="wrap vh-in">
-    <a class="vh-brand" href="../index.html"><img src="../img/logo-rond.png" alt="Damba Auto SARL"><span><b>DAMBA AUTO</b> SARL</span></a>
+    <a class="vh-brand" href="../"><img src="../img/logo-rond.png" alt="Damba Auto SARL"><span><b>DAMBA AUTO</b> SARL</span></a>
     <span class="vh-grow"></span>
-    <a class="btn btn-ghost btn-sm" href="../index.html#vehicules">← Catalogue</a>
+    <a class="btn btn-ghost btn-sm" href="../#vehicules">← Catalogue</a>
   </div>
 </header>
 <main class="wrap">
@@ -200,14 +200,14 @@ TPL = """<!doctype html>
 
 
 def build(s):
-    url = "%s/services/%s.html" % (SITE, s["slug"])
+    url = "%s/services/%s" % (SITE, s["slug"])
     g = GROUPES.get(s["slug"], "vehicules")
     co = PIECES if g == "pieces" else LEGER
     fixe = FIXE_PIECES if g == "pieces" else FIXE_VEH
     fixe_label = "20 25 75 73" if g == "pieces" else "20 23 08 10"
     body = "\n".join('  <section><h2>%s</h2>%s</section>' % (h, c) for h, c in s["sections"])
-    links = " · ".join('<a href="%s.html">%s</a>' % (sl, lbl) for sl, lbl in s["links"])
-    links += ' · <a href="../index.html#vehicules">Notre sélection de véhicules</a>'
+    links = " · ".join('<a href="%s">%s</a>' % (sl, lbl) for sl, lbl in s["links"])
+    links += ' · <a href="../#vehicules">Notre sélection de véhicules</a>'
     jsonld = {
         "@context": "https://schema.org", "@type": "Service", "name": s["h1"],
         "serviceType": s["service"], "description": s["desc"], "url": url,
@@ -228,7 +228,7 @@ def build(s):
 
 def update_sitemap():
     p = os.path.join(ROOT, "sitemap.xml")
-    urls = ["%s/services/%s.html" % (SITE, s["slug"]) for s in SERVICES]
+    urls = ["%s/services/%s" % (SITE, s["slug"]) for s in SERVICES]
     if os.path.exists(p):
         txt = open(p, encoding="utf-8").read()
     else:

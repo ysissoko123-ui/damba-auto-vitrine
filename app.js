@@ -163,7 +163,7 @@
     body.appendChild(el("div", "cat", v.categorie || ""));
     var h3 = el("h3");
     var tlink = el("a", null, v.marque + " " + v.modele);
-    tlink.href = "v/" + slugOf(v) + ".html";
+    tlink.href = "v/" + slugOf(v);
     h3.appendChild(tlink);
     body.appendChild(h3);
 
