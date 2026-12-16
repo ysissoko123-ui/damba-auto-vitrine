@@ -60,3 +60,10 @@ textarea{resize:vertical}
 .route{margin:4px 0 14px;padding:12px 14px;border:1px solid #2a2f3a;border-radius:10px;
   background:#12151c;color:#e8e8e8;font-size:14px;line-height:1.5}
 .route:empty{display:none}
+
+/* Segments : véhicules / pièces détachées */
+.segments{display:flex;gap:8px;margin:14px 0 6px}
+.segments .seg{flex:1;padding:11px 14px;border:1px solid var(--bord);background:var(--pan);color:var(--gris);
+  border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.segments .seg.active{background:var(--or);color:#111;border-color:var(--or)}
+.segments .seg[disabled]{opacity:.45;cursor:not-allowed}

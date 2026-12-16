@@ -28,7 +28,7 @@
   <!-- 1) Connexion -->
   <section id="login" class="card">
     <h1>Connexion administrateur</h1>
-    <p class="muted">Connecte-toi avec ton compte créé dans Supabase. Chaque compte voit uniquement son secteur.</p>
+    <p class="muted">Connecte-toi avec le compte administrateur. Tu choisis ensuite le segment : véhicules ou pièces.</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -42,23 +42,20 @@
   <!-- 2) Application -->
   <section id="app" hidden>
     <div class="toolbar">
-      <h1 id="form-title">Ajouter un véhicule ou une pièce</h1>
+      <h1 id="form-title">Ajouter un véhicule</h1>
       <span class="grow"></span>
       <button id="new" class="btn ghost" type="button">Nouveau</button>
     </div>
 
-    <p id="role-banner" class="route" aria-live="polite"></p>
+    <!-- Segments : véhicules / pièces -->
+    <div id="segments" class="segments" role="tablist" aria-label="Segment du catalogue">
+      <button class="seg active" type="button" data-seg="vehicule" role="tab" aria-selected="true">Véhicules</button>
+      <button class="seg" type="button" data-seg="piece" role="tab" aria-selected="false">Pièces détachées</button>
+    </div>
+    <p id="notice" class="route" hidden></p>
 
     <form id="veh-form" class="card" autocomplete="off">
       <div class="grid2">
-        <div id="wrap-secteur" hidden>
-          <label for="f-secteur">Type d'article</label>
-          <select id="f-secteur">
-            <option value="vehicule">Véhicule</option>
-            <option value="piece">Pièce détachée</option>
-          </select>
-        </div>
-
         <div><label for="f-marque">Marque *</label><input id="f-marque" required placeholder="Toyota"></div>
         <div><label for="f-modele" id="lbl-modele">Modèle *</label><input id="f-modele" required placeholder="Hilux"></div>
 
@@ -104,7 +101,7 @@
       <p id="form-msg" class="msg" role="alert"></p>
     </form>
 
-    <h2 class="list-title">Catalogue (<span id="count">0</span>)</h2>
+    <h2 class="list-title"><span id="list-title-seg">Véhicules</span> (<span id="count">0</span>)</h2>
     <div id="list" class="list"></div>
   </section>
 

@@ -1,12 +1,9 @@
 /* ============================================================
    Damba Auto — back-office (Supabase REST, aucune dépendance).
-   Connexion email/mot de passe. Trois rôles (après migration roles.sql) :
-     central   -> tout (véhicules + pièces)
-     vehicules -> véhicules uniquement
-     pieces    -> pièces détachées uniquement
-   La limite est aussi appliquée côté serveur (RLS, cf. supabase/roles.sql).
-   COMPATIBILITÉ : tant que la migration n'est pas appliquée, le back-office
-   retombe automatiquement sur l'ancien comportement (aucune casse).
+   Un seul compte administrateur partagé. L'interface sépare deux
+   SEGMENTS : Véhicules et Pièces détachées (chacun a ses critères).
+   COMPATIBILITÉ : tant que la migration supabase/secteur.sql n'est pas
+   appliquée, le back-office retombe sur l'ancien comportement (aucune casse).
    Jeton d'accès rafraîchi automatiquement (expire au bout d'1 h).
    ============================================================ */
 (function () {
@@ -17,7 +14,6 @@
   var MAXPHOTOS = 10;
   var C = window.DAMBA_CONTACTS || {};
 
-  // Catégories proposées selon le secteur.
   var VEH_CATS = ["Berline", "SUV", "Pick-up", "Utilitaire", "Camion", "Engin"];
   var PIECE_CATS = ["Filtre", "Frein", "Batterie", "Pneu", "Amortisseur", "Embrayage",
     "Éclairage", "Moteur", "Carrosserie", "Transmission", "Climatisation", "Autre"];
@@ -32,9 +28,9 @@
   var token = sessionStorage.getItem("da_token") || null;
   var refresh = sessionStorage.getItem("da_refresh") || null;
   var state = { editing: null, photos: [], original: [], files: [] };
-  var ROLE = "central";      // rôle de l'utilisateur connecté
-  var SECTEUR = "vehicule";  // secteur du formulaire en cours
-  var MIGRATED = false;      // true quand la migration (role_admin) est en place
+  var SECTEUR = "vehicule";   // segment courant : "vehicule" | "piece"
+  var MIGRATED = false;       // true quand la migration (colonnes secteur) est en place
+  var ITEMS = [];             // tous les articles chargés
 
   function configured() {
     return SB.url && SB.anonKey && SB.url.indexOf("supabase.co") !== -1 &&
@@ -50,8 +46,6 @@
     token = null; refresh = null;
     sessionStorage.removeItem("da_token"); sessionStorage.removeItem("da_refresh");
   }
-  // Lecture JSON sûre : Safari lève « The string did not match the expected pattern »
-  // quand on appelle .json() sur une réponse vide ou non-JSON (page d'erreur HTML).
   function readJSON(r) {
     return r.text().then(function (t) {
       if (!t) return null;
@@ -59,7 +53,6 @@
       catch (e) { throw new Error("Réponse inattendue du serveur (HTTP " + r.status + ")."); }
     });
   }
-  // Rafraîchit le jeton d'accès (valable 1 h) à partir du refresh token.
   function doRefresh() {
     if (!refresh) return Promise.reject(new Error("no-refresh"));
     return fetch(SB.url + "/auth/v1/token?grant_type=refresh_token", {
@@ -74,8 +67,6 @@
       });
     });
   }
-  // fetch authentifié : rafraîchit le jeton et réessaie une fois
-  // (401/403, mais aussi 400 renvoyé par Storage pour un jeton expiré, ou coupure réseau).
   function authedFetch(url, opts, isRetry) {
     opts = opts || {};
     var headers = Object.assign({}, opts.headers || {});
@@ -89,7 +80,6 @@
       }
       return r;
     }, function (err) {
-      // Échec réseau (connexion coupée pendant l'envoi…) : on réessaie une fois.
       if (!isRetry) {
         return doRefresh()
           .then(function () { return authedFetch(url, opts, true); })
@@ -98,8 +88,6 @@
       throw err;
     });
   }
-
-  /* ---------- appels bas niveau ---------- */
   function rest(path, opts) {
     opts = opts || {};
     return authedFetch(SB.url + path, opts).then(function (r) {
@@ -127,60 +115,30 @@
     $("#app").hidden = true; $("#login").hidden = false; $("#logout").hidden = true;
   }
 
-  // Rôle de l'utilisateur connecté (fonction SQL role_admin).
-  // - migration absente (RPC 404)  -> MIGRATED=false, repli sur l'ancien comportement.
-  // - migration présente mais compte non admin -> renvoie null.
-  function getRole() {
-    return authedFetch(SB.url + "/rest/v1/rpc/role_admin", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
-    }).then(function (r) {
-      if (!r.ok) throw new Error("no-migration");
-      return r.json();
-    }).then(function (role) {
-      MIGRATED = true;
-      return (role === "central" || role === "vehicules" || role === "pieces") ? role : null;
-    }).catch(function () { MIGRATED = false; return "central"; });
+  // La migration est-elle appliquée ? On teste la présence de la colonne "secteur".
+  function checkMigration() {
+    return authedFetch(SB.url + "/rest/v1/vehicules?select=secteur&limit=1")
+      .then(function (r) { MIGRATED = r.ok; })
+      .catch(function () { MIGRATED = false; });
   }
 
   function enterApp() {
     $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false;
-    getRole().then(function (role) {
-      if (MIGRATED && !role) { msg($("#login-msg"), "Ce compte n'a pas accès au back-office.", "err"); logout(); return; }
-      ROLE = role || "central";
-      applyRole();
+    checkMigration().then(function () {
+      var seg = $('.seg[data-seg="piece"]');
+      if (seg) seg.disabled = !MIGRATED;
+      var notice = $("#notice");
+      if (notice) {
+        if (!MIGRATED) { notice.hidden = false; notice.textContent = "Migration Supabase non appliquée : le segment « Pièces détachées » sera disponible après avoir exécuté supabase/secteur.sql."; }
+        else { notice.hidden = true; }
+      }
+      setSector("vehicule");
       resetForm();
       loadList();
     });
   }
 
-  /* ---------- rôle & secteur ---------- */
-  function applyRole() {
-    var b = $("#role-banner");
-    var wrap = $("#wrap-secteur");
-    if (!MIGRATED) { // ancien état : formulaire unique, pas de rôle
-      if (b) b.hidden = true;
-      if (wrap) wrap.hidden = true;
-      setSector("vehicule");
-      return;
-    }
-    if (b) {
-      b.hidden = false;
-      b.textContent = "Connecté — " + (ROLE === "central" ? "Accès total (central)"
-        : ROLE === "vehicules" ? "Véhicules uniquement" : "Pièces détachées uniquement");
-    }
-    if (wrap) wrap.hidden = (ROLE !== "central");
-    var s = ROLE === "pieces" ? "piece" : "vehicule";
-    if ($("#f-secteur")) $("#f-secteur").value = s;
-    setSector(s);
-  }
-  function catOptions() {
-    if (!MIGRATED) return VEH_CATS.concat(["Pièces détachées"]);
-    return SECTEUR === "piece" ? PIECE_CATS : VEH_CATS;
-  }
-  function imgOptions() {
-    if (!MIGRATED) return VEH_IMGS.concat([["pieces", "Pièce détachée"]]);
-    return SECTEUR === "piece" ? PIECE_IMGS : VEH_IMGS;
-  }
+  /* ---------- segment ---------- */
   function fillSelect(sel, options, value) {
     if (!sel) return;
     sel.textContent = "";
@@ -194,9 +152,17 @@
       sel.value = value;
     }
   }
+  function catOptions() { return SECTEUR === "piece" ? PIECE_CATS : VEH_CATS; }
+  function imgOptions() { return SECTEUR === "piece" ? PIECE_IMGS : VEH_IMGS; }
+
   function setSector(s) {
     SECTEUR = (s === "piece") ? "piece" : "vehicule";
-    var isPiece = MIGRATED && SECTEUR === "piece";
+    var isPiece = SECTEUR === "piece";
+    $all("#segments .seg").forEach(function (b) {
+      var on = b.getAttribute("data-seg") === SECTEUR;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     $all(".only-veh").forEach(function (n) { n.hidden = isPiece; });
     $all(".only-piece").forEach(function (n) { n.hidden = !isPiece; });
     var catVal = $("#f-categorie") ? $("#f-categorie").value : "";
@@ -207,7 +173,9 @@
     var lc = $("#lbl-categorie"); if (lc) lc.textContent = isPiece ? "Type de pièce" : "Catégorie";
     var le = $("#lbl-etat"); if (le) le.textContent = isPiece ? "État de la pièce" : "État";
     var et = $("#f-etat"); if (et) et.placeholder = isPiece ? "Neuf / Occasion / Reconditionné" : "Très bon";
+    var lt = $("#list-title-seg"); if (lt) lt.textContent = isPiece ? "Pièces détachées" : "Véhicules";
     updateRoute();
+    renderList();
   }
 
   /* ---------- routage des numeros selon la categorie ---------- */
@@ -218,7 +186,7 @@
     return "leger";
   }
   function routeText(cat, secteur) {
-    var g = (MIGRATED && secteur === "piece") ? "pieces" : groupeOf(cat);
+    var g = secteur === "piece" ? "pieces" : groupeOf(cat);
     var co = g === "lourd" ? C.lourd : g === "pieces" ? C.pieces : C.leger;
     var fixe = g === "pieces" ? C.fixePieces : C.fixeVehicules;
     var type = g === "pieces" ? "Pièce détachée" : g === "lourd" ? "Poids lourd" : "Véhicule léger";
@@ -235,20 +203,26 @@
   }
 
   /* ---------- liste ---------- */
+  function segOf(v) {
+    if (MIGRATED) return v.secteur === "piece" ? "piece" : "vehicule";
+    return groupeOf((v.marque || "") + " " + (v.modele || "") + " " + (v.categorie || "")) === "pieces" ? "piece" : "vehicule";
+  }
   function loadList() {
-    var q = "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc";
-    if (MIGRATED && ROLE === "pieces") q += "&secteur=eq.piece";
-    else if (MIGRATED && ROLE === "vehicules") q += "&secteur=eq.vehicule";
-    return rest(q)
-      .then(function (rows) { renderList(rows || []); })
+    return rest("/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc")
+      .then(function (rows) { ITEMS = rows || []; renderList(); })
       .catch(function (e) { msg($("#form-msg"), e.message, "err"); });
   }
-  function renderList(rows) {
+  function renderList() {
+    var rows = ITEMS.filter(function (v) { return segOf(v) === SECTEUR; });
     $("#count").textContent = rows.length;
     var box = $("#list"); box.textContent = "";
-    if (!rows.length) { var e1 = document.createElement("p"); e1.className = "muted"; e1.textContent = "Aucun article. Clique « Nouveau »."; box.appendChild(e1); return; }
+    if (!rows.length) {
+      var e1 = document.createElement("p"); e1.className = "muted";
+      e1.textContent = SECTEUR === "piece" ? "Aucune pièce. Clique « Nouveau »." : "Aucun véhicule. Clique « Nouveau ».";
+      box.appendChild(e1); return;
+    }
     rows.forEach(function (v) {
-      var isPiece = v.secteur === "piece";
+      var isPiece = segOf(v) === "piece";
       var row = document.createElement("div"); row.className = "row";
       var img = document.createElement("img");
       img.src = (v.photos && v.photos[0]) ? v.photos[0] : ("img/" + (v.img || (isPiece ? "pieces" : "berline")) + ".svg");
@@ -276,16 +250,10 @@
   /* ---------- formulaire ---------- */
   function resetForm() {
     state = { editing: null, photos: [], original: [], files: [] };
-    $("#form-title").textContent = !MIGRATED ? "Ajouter un véhicule ou une pièce"
-      : ROLE === "pieces" ? "Ajouter une pièce détachée"
-        : ROLE === "vehicules" ? "Ajouter un véhicule" : "Ajouter un véhicule ou une pièce";
+    $("#form-title").textContent = SECTEUR === "piece" ? "Ajouter une pièce détachée" : "Ajouter un véhicule";
     $("#veh-form").reset();
     $("#f-photos").value = "";
-    var s = !MIGRATED ? "vehicule"
-      : ROLE === "pieces" ? "piece"
-        : ROLE === "vehicules" ? "vehicule" : ($("#f-secteur") ? $("#f-secteur").value : "vehicule");
-    if ($("#f-secteur")) $("#f-secteur").value = s;
-    setSector(s);
+    setSector(SECTEUR);
     renderSlots();
     msg($("#form-msg"), "");
   }
@@ -295,13 +263,7 @@
     state.photos = (v.photos || []).slice();
     state.original = (v.photos || []).slice();
     state.files = [];
-    var s = "vehicule";
-    if (MIGRATED) {
-      s = v.secteur === "piece" ? "piece" : "vehicule";
-      if (ROLE !== "central") s = ROLE === "pieces" ? "piece" : "vehicule";
-      if ($("#f-secteur")) $("#f-secteur").value = s;
-    }
-    setSector(s);
+    setSector(segOf(v));
     $("#form-title").textContent = "Modifier : " + v.marque + " " + v.modele;
     $("#f-marque").value = v.marque || ""; $("#f-modele").value = v.modele || "";
     $("#f-annee").value = v.annee || ""; $("#f-km").value = v.km || "";
@@ -310,7 +272,7 @@
     $("#f-etat").value = v.etat || "";
     $("#f-reference").value = v.reference || ""; $("#f-compatibilite").value = v.compatibilite || "";
     $("#f-statut").value = v.statut || "Disponible";
-    fillSelect($("#f-img"), imgOptions(), v.img || (s === "piece" ? "pieces" : "berline"));
+    fillSelect($("#f-img"), imgOptions(), v.img || (SECTEUR === "piece" ? "pieces" : "berline"));
     $("#f-ordre").value = v.ordre || 0; $("#f-nouveau").checked = !!v.nouveau;
     $("#f-description").value = v.description || "";
     $("#f-photos").value = ""; renderSlots();
@@ -319,7 +281,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function readForm() {
-    var isPiece = MIGRATED && SECTEUR === "piece";
+    var isPiece = SECTEUR === "piece";
     var d = {
       marque: val("#f-marque"), modele: val("#f-modele"),
       annee: isPiece ? null : ($("#f-annee").value ? parseInt($("#f-annee").value, 10) : null),
@@ -371,7 +333,6 @@
     if (list.length > reste) msg($("#form-msg"), "Maximum " + MAXPHOTOS + " photos. Les photos en trop ont été ignorées.", "err");
     renderSlots();
   }
-  // Réduit + compresse la photo dans le navigateur (essentiel en connexion faible).
   function compressImage(file) {
     return new Promise(function (resolve) {
       try {
@@ -424,7 +385,7 @@
   function save() {
     var data = readForm();
     if (!data.marque || !data.modele) {
-      msg($("#form-msg"), (MIGRATED && SECTEUR === "piece") ? "Marque et désignation sont obligatoires." : "Marque et modèle sont obligatoires.", "err");
+      msg($("#form-msg"), SECTEUR === "piece" ? "Marque et désignation sont obligatoires." : "Marque et modèle sont obligatoires.", "err");
       return;
     }
     var btn = $('#veh-form button[type=submit]'); btn.disabled = true; btn.textContent = "Enregistrement…";
@@ -451,9 +412,7 @@
   function removeRow(v) {
     if (!confirm("Supprimer définitivement « " + v.marque + " " + v.modele + " » ?")) return;
     rest("/rest/v1/vehicules?id=eq." + v.id, { method: "DELETE" })
-      .then(function () {
-        return Promise.all((v.photos || []).map(deleteFile));
-      })
+      .then(function () { return Promise.all((v.photos || []).map(deleteFile)); })
       .then(loadList)
       .catch(function (e) { msg($("#form-msg"), e.message, "err"); });
   }
@@ -473,12 +432,16 @@
     $("#cancel").addEventListener("click", resetForm);
     $("#veh-form").addEventListener("submit", function (ev) { ev.preventDefault(); save(); });
     $("#f-photos").addEventListener("change", function (ev) { addFiles(ev.target.files); ev.target.value = ""; });
-    var fs = $("#f-secteur");
-    if (fs) fs.addEventListener("change", function () { setSector(fs.value); });
+    $all("#segments .seg").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.disabled) return;
+        setSector(b.getAttribute("data-seg"));
+        resetForm();
+      });
+    });
     ["#f-marque", "#f-modele", "#f-categorie"].forEach(function (id) {
       var n = $(id); if (n) { n.addEventListener("change", updateRoute); n.addEventListener("input", updateRoute); }
     });
-    // Session enregistrée : on la rafraîchit avant d'entrer (sinon retour à la connexion).
     if (token && configured()) {
       doRefresh().then(function () { enterApp(); }).catch(function () { clearSession(); });
     }
