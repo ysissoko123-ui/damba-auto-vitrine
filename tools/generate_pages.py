@@ -99,8 +99,8 @@ TEMPLATE = """<!doctype html>
       <p class="vh-desc">{{DESC_LONG}}</p>
       <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
       <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Administratif : {{FIXELABEL}}</a>
-      <p class="vh-note">Prix et disponibilité communiqués par téléphone. Démarches administratives (carte grise, douane, papiers, SAV) : bureau compétent au {{FIXELABEL}}. Parc Damba Auto — Bamako, Mali.</p>
+      <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Appeler le bureau : {{FIXELABEL}}</a>
+      <p class="vh-note">Prix et disponibilité communiqués par téléphone. Parc Damba Auto — Bamako, Mali.</p>
     </div>
   </div>
 </main>

@@ -181,9 +181,9 @@ TPL = """<!doctype html>
   <div class="svc-cta">
     <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
     <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
-    <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Administratif : {{FIXELABEL}}</a>
+    <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Appeler le bureau : {{FIXELABEL}}</a>
   </div>
-  <p class="svc-note">Démarches administratives (carte grise, douane, papiers, SAV) : bureau compétent au {{FIXELABEL}}. Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
+  <p class="svc-note">Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
   <nav class="svc-links">{{LINKS}}</nav>
 </main>
 <footer class="vh-foot wrap">

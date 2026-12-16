@@ -9,8 +9,8 @@
   "use strict";
 
   var C = window.DAMBA_CONTACTS || {
-    fixeVehicules: { tel: "+22320230810", label: "20 23 08 10" },
-    fixePieces:    { tel: "+22320257573", label: "20 25 75 73" },
+    fixeVehicules: { tel: "+22320230810", label: "20 23 08 10", bureau: "Bureau des vehicules" },
+    fixePieces:    { tel: "+22320257573", label: "20 25 75 73", bureau: "Bureau des pieces detachees" },
     leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73" },
     lourd:  { tel: "+22377373762", wa: "22376743473", label: "77 37 37 62 / 76 74 34 73" },
     pieces: { tel: "+22376004601", wa: "22366004601", label: "66 00 46 01 / 76 00 46 01" }
@@ -176,6 +176,12 @@
     call.href = "tel:" + co.tel;
     actions.appendChild(call);
 
+    var fixe = fixeOf(g);
+    var bureau = el("a", "btn btn-ghost btn-sm", "Appeler le bureau");
+    bureau.href = "tel:" + fixe.tel;
+    if (fixe.bureau) bureau.title = fixe.bureau + " — " + fixe.label;
+    actions.appendChild(bureau);
+
     var msg = "Bonjour Damba Auto, je suis interesse par le " + v.marque + " " + v.modele +
       " (" + (v.annee || "") + "). Pouvez-vous m'envoyer plus d'informations ?";
     var a = el("a", "btn btn-ghost btn-sm", "WhatsApp");
@@ -184,15 +190,6 @@
     a.rel = "noopener";
     actions.appendChild(a);
     body.appendChild(actions);
-
-    // ligne administrative : le client est renvoye vers le bureau competent
-    var fixe = fixeOf(g);
-    var adminLine = el("p", "admin-line");
-    adminLine.appendChild(document.createTextNode("Administratif (carte grise, douane, papiers) : "));
-    var alink = el("a", null, fixe.label);
-    alink.href = "tel:" + fixe.tel;
-    adminLine.appendChild(alink);
-    body.appendChild(adminLine);
 
     card.appendChild(body);
     return card;
