@@ -8,8 +8,19 @@ import os, sys, json, datetime, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get("SITE_URL", "https://dambaauto.com").rstrip("/")
-WA = "22376743473"
-PHONE = "+223" + "76743473"
+# --- Routage des numeros (regle metier Damba Auto) ---
+FIXE_VEH    = "+223" + "20230810"   # bureau des vehicules
+FIXE_PIECES = "+223" + "20257573"   # bureau des pieces detachees
+LEGER  = {"phone": "+223" + "76743473", "wa": "22376743473", "label": "76 74 34 73"}
+PIECES = {"phone": "+223" + "76004601", "wa": "22376004601", "label": "66 00 46 01 / 76 00 46 01"}
+
+# Quel bureau/numero commercial pour chaque service.
+GROUPES = {
+    "vente-vehicules-bamako": "vehicules",
+    "location-vehicules-bamako": "vehicules",
+    "import-vehicules-mali": "vehicules",
+    "pieces-detachees-entretien-bamako": "pieces",
+}
 
 SERVICES = [
  {
@@ -168,10 +179,11 @@ TPL = """<!doctype html>
   <p class="vh-lead">{{LEAD}}</p>
 {{BODY}}
   <div class="svc-cta">
-    <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial</a>
+    <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
     <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Administratif : {{FIXELABEL}}</a>
   </div>
-  <p class="svc-note">Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
+  <p class="svc-note">Démarches administratives (carte grise, douane, papiers, SAV) : bureau compétent au {{FIXELABEL}}. Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
   <nav class="svc-links">{{LINKS}}</nav>
 </main>
 <footer class="vh-foot wrap">
@@ -184,21 +196,26 @@ TPL = """<!doctype html>
 
 def build(s):
     url = "%s/services/%s.html" % (SITE, s["slug"])
+    g = GROUPES.get(s["slug"], "vehicules")
+    co = PIECES if g == "pieces" else LEGER
+    fixe = FIXE_PIECES if g == "pieces" else FIXE_VEH
+    fixe_label = "20 25 75 73" if g == "pieces" else "20 23 08 10"
     body = "\n".join('  <section><h2>%s</h2>%s</section>' % (h, c) for h, c in s["sections"])
     links = " · ".join('<a href="%s.html">%s</a>' % (sl, lbl) for sl, lbl in s["links"])
     links += ' · <a href="../index.html#vehicules">Notre sélection de véhicules</a>'
     jsonld = {
         "@context": "https://schema.org", "@type": "Service", "name": s["h1"],
         "serviceType": s["service"], "description": s["desc"], "url": url,
-        "areaServed": {"@type": "City", "name": "Bamako"}, "availableChannel": "tel:" + PHONE,
-        "provider": {"@type": "AutoDealer", "name": "Damba Auto SARL", "telephone": PHONE,
+        "areaServed": {"@type": "City", "name": "Bamako"}, "availableChannel": "tel:" + co["phone"],
+        "provider": {"@type": "AutoDealer", "name": "Damba Auto SARL", "telephone": co["phone"],
                      "address": {"@type": "PostalAddress", "streetAddress": "Avenue OUA, Daoudabougou",
                                  "addressLocality": "Bamako", "addressCountry": "ML"}},
     }
-    wa = "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(s["wa"]))
+    wa = "https://wa.me/%s?text=%s" % (co["wa"], urllib.parse.quote(s["wa"]))
     out = TPL
     for k, v in [("TITLE", s["title"]), ("DESC", s["desc"]), ("URL", url), ("EYEBROW", s["eyebrow"]),
-                 ("H1", s["h1"]), ("LEAD", s["lead"]), ("BODY", body), ("PHONE", PHONE), ("WA", wa),
+                 ("H1", s["h1"]), ("LEAD", s["lead"]), ("BODY", body), ("PHONE", co["phone"]), ("WA", wa),
+                 ("COL", co["label"]), ("FIXE", fixe), ("FIXELABEL", fixe_label),
                  ("LINKS", links), ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
         out = out.replace("{{%s}}" % k, v)
     return out

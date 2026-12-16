@@ -55,3 +55,8 @@ textarea{resize:vertical}
 .pill.reserve{color:#ffd98a;border-color:#5c4a1c}
 #login{max-width:420px;margin:40px auto}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+
+/* Bloc d'information : numero a utiliser selon la categorie choisie */
+.route{margin:4px 0 14px;padding:12px 14px;border:1px solid #2a2f3a;border-radius:10px;
+  background:#12151c;color:#e8e8e8;font-size:14px;line-height:1.5}
+.route:empty{display:none}

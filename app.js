@@ -3,21 +3,25 @@
    Aucun script en ligne, aucune ressource externe, aucun eval.
    Le rendu se fait par les API du DOM (textContent) : pas d'injection HTML.
    Donnees : Supabase si configure (config.js), sinon data/*.js (secours).
+   Contact : routage des numeros par activite (window.DAMBA_CONTACTS).
    ============================================================ */
 (function () {
   "use strict";
 
-  var CONFIG = {
-    whatsapp: "22376743473",          // format international, sans + ni espace
-    tel1: "+22320230810",             // +223 20 23 08 10
-    tel2: "+22376743473"              // 76 74 34 73
+  var C = window.DAMBA_CONTACTS || {
+    fixeVehicules: { tel: "+22320230810", label: "20 23 08 10" },
+    fixePieces:    { tel: "+22320257573", label: "20 25 75 73" },
+    leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73" },
+    lourd:  { tel: "+22377373762", wa: "22376743472", label: "77 37 37 62 / 76 74 34 72" },
+    pieces: { tel: "+22376004601", wa: "22376004601", label: "66 00 46 01 / 76 00 46 01" }
   };
   var SB = window.DAMBA_SUPABASE || {};
   var MAXPH = 10;
 
   var vehicules = window.DAMBA_VEHICULES || [];
-  var PLAFOND = 6; // nombre de véhicules affichés au départ
-  var etat = { q: "", marque: "", categorie: "", energie: "", montre: PLAFOND };
+  var PLAFOND = 6;         // vehicules affiches au depart
+  var PLAFOND_P = 6;       // pieces affichees au depart
+  var etat = { q: "", marque: "", categorie: "", energie: "", montre: PLAFOND, montreP: PLAFOND_P };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -29,8 +33,21 @@
     return n;
   }
 
-  function waLink(msg) {
-    return "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+  /* ---------------- routage des numeros ---------------- */
+  // Un article appartient a UN groupe : "leger", "lourd" ou "pieces".
+  function groupeDe(v) {
+    // On lit marque + modele + categorie : un "BUS" ou un "TRACTEUR" peut etre
+    // classe "Utilitaire" en base tout en etant un poids lourd.
+    var c = String((v && v.marque) || "") + " " + String((v && v.modele) || "") + " " + String((v && v.categorie) || "");
+    if (/pi[e\u00e8]ce|piece|filtre|batterie|pneu|plaquette|frein|amortisseur|alternateur|d[\u00e9]marreur|radiateur|phare|pare-chocs|r[\u00e9]troviseur|courroie|bougie|essuie/i.test(c)) return "pieces";
+    if (/camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque/i.test(c)) return "lourd";
+    return "leger";
+  }
+  function commercialOf(g) { return g === "lourd" ? C.lourd : g === "pieces" ? C.pieces : C.leger; }
+  function fixeOf(g) { return g === "pieces" ? C.fixePieces : C.fixeVehicules; }
+
+  function waLink(wa, msg) {
+    return "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg);
   }
 
   function imgFor(type) { return "img/" + (type || "berline") + ".svg"; }
@@ -62,16 +79,16 @@
       .catch(function () { return vehicules; });
   }
 
-  /* ---------------- visionneuse plein écran ---------------- */
+  /* ---------------- visionneuse plein ecran ---------------- */
   var lb = null, lbPhotos = [], lbIdx = 0;
   function ensureLightbox() {
     if (lb) return;
     lb = el("div", "lb");
     lb.setAttribute("role", "dialog");
     lb.setAttribute("aria-modal", "true");
-    var close = el("button", "lb-close", "✕"); close.type = "button"; close.setAttribute("aria-label", "Fermer");
-    var prev = el("button", "lb-prev", "‹"); prev.type = "button"; prev.setAttribute("aria-label", "Photo précédente");
-    var next = el("button", "lb-next", "›"); next.type = "button"; next.setAttribute("aria-label", "Photo suivante");
+    var close = el("button", "lb-close", "\u2715"); close.type = "button"; close.setAttribute("aria-label", "Fermer");
+    var prev = el("button", "lb-prev", "\u2039"); prev.type = "button"; prev.setAttribute("aria-label", "Photo precedente");
+    var next = el("button", "lb-next", "\u203a"); next.type = "button"; next.setAttribute("aria-label", "Photo suivante");
     var img = el("img", "lb-img");
     var count = el("div", "lb-count");
     lb.appendChild(close); lb.appendChild(prev); lb.appendChild(img); lb.appendChild(next); lb.appendChild(count);
@@ -115,15 +132,17 @@
     document.documentElement.style.overflow = "";
   }
 
-  /* ---------------- vehicules ---------------- */
-  function vehiculeCard(v) {
+  /* ---------------- carte (vehicule ou piece) ---------------- */
+  function cardOf(v) {
+    var g = groupeDe(v);
+    var co = commercialOf(g);
     var card = el("article", "card");
 
     var photos = photosOf(v);
     var thumb = el("div", "thumb");
     var img = el("img");
     img.src = photos.length ? photos[0] : imgFor(v.img);
-    img.alt = v.marque + " " + v.modele + " " + v.annee;
+    img.alt = v.marque + " " + v.modele + " " + (v.annee || "");
     img.loading = "lazy";
     thumb.appendChild(img);
 
@@ -134,7 +153,7 @@
 
     if (photos.length) {
       thumb.classList.add("zoom");
-      if (photos.length > 1) thumb.appendChild(el("span", "pc", "◧ " + photos.length));
+      if (photos.length > 1) thumb.appendChild(el("span", "pc", "\u25a7 " + photos.length));
       thumb.addEventListener("click", function () { openLb(photos, 0); });
     }
     card.appendChild(thumb);
@@ -154,21 +173,34 @@
 
     var actions = el("div", "price");
     var call = el("a", "btn btn-or btn-sm", "Appeler le commercial");
-    call.href = "tel:+22376743473";
+    call.href = "tel:" + co.tel;
     actions.appendChild(call);
 
     var msg = "Bonjour Damba Auto, je suis interesse par le " + v.marque + " " + v.modele +
-      " (" + v.annee + "). Pouvez-vous m'envoyer plus d'informations ?";
+      " (" + (v.annee || "") + "). Pouvez-vous m'envoyer plus d'informations ?";
     var a = el("a", "btn btn-ghost btn-sm", "WhatsApp");
-    a.href = waLink(msg);
+    a.href = waLink(co.wa, msg);
     a.target = "_blank";
     a.rel = "noopener";
     actions.appendChild(a);
     body.appendChild(actions);
 
+    // ligne administrative : le client est renvoye vers le bureau competent
+    var fixe = fixeOf(g);
+    var adminLine = el("p", "admin-line");
+    adminLine.appendChild(document.createTextNode("Administratif (carte grise, douane, papiers) : "));
+    var alink = el("a", null, fixe.label);
+    alink.href = "tel:" + fixe.tel;
+    adminLine.appendChild(alink);
+    body.appendChild(adminLine);
+
     card.appendChild(body);
     return card;
   }
+
+  /* ---------------- filtres / rendu vehicules ---------------- */
+  function vehiculesOnly() { return vehicules.filter(function (v) { return groupeDe(v) !== "pieces"; }); }
+  function piecesOnly() { return vehicules.filter(function (v) { return groupeDe(v) === "pieces"; }); }
 
   function passe(v) {
     if (etat.q) {
@@ -185,51 +217,71 @@
     var grid = $("#vehicule-grid");
     if (!grid) return;
     grid.textContent = "";
-    var liste = vehicules.filter(passe);
+    var liste = vehiculesOnly().filter(passe);
     var montre = Math.min(etat.montre, liste.length);
     if (!liste.length) {
-      grid.appendChild(el("div", "empty", "Aucun véhicule ne correspond à votre recherche. Appelez-nous ou écrivez-nous sur WhatsApp, nous trouvons le véhicule qu'il vous faut."));
+      grid.appendChild(el("div", "empty", "Aucun vehicule ne correspond a votre recherche. Appelez-nous ou ecrivez-nous sur WhatsApp, nous trouvons le vehicule qu'il vous faut."));
     } else {
-      liste.slice(0, montre).forEach(function (v) { grid.appendChild(vehiculeCard(v)); });
+      liste.slice(0, montre).forEach(function (v) { grid.appendChild(cardOf(v)); });
     }
     var c = $("#vehicule-count");
-    if (c) c.textContent = liste.length + (liste.length > 1 ? " résultats" : " résultat");
-    // bouton "Voir les autres"
+    if (c) c.textContent = liste.length + (liste.length > 1 ? " resultats" : " resultat");
     var wrap = $("#voir-plus-wrap");
     var btn = $("#voir-plus");
     if (wrap && btn) {
-      if (liste.length > montre) {
-        btn.textContent = "Voir les autres (" + (liste.length - montre) + ")";
-        wrap.hidden = false;
-      } else {
-        wrap.hidden = true;
-      }
+      if (liste.length > montre) { btn.textContent = "Voir les autres (" + (liste.length - montre) + ")"; wrap.hidden = false; }
+      else wrap.hidden = true;
     }
   }
 
+  function renderPieces() {
+    var grid = $("#pieces-grid");
+    if (!grid) return;
+    grid.textContent = "";
+    var liste = piecesOnly();
+    var wrap = $("#pieces-plus-wrap");
+    var empty = $("#pieces-empty");
+    if (!liste.length) {
+      if (empty) empty.hidden = false;
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    var montre = Math.min(etat.montreP, liste.length);
+    liste.slice(0, montre).forEach(function (v) { grid.appendChild(cardOf(v)); });
+    var plus = $("#pieces-plus");
+    if (wrap && plus) {
+      if (liste.length > montre) { plus.textContent = "Voir toutes les pieces (" + (liste.length - montre) + ")"; wrap.hidden = false; }
+      else wrap.hidden = true;
+    }
+  }
+
+  function uniq(list, champ) {
+    var vus = [];
+    list.forEach(function (v) { if (v[champ] && vus.indexOf(v[champ]) === -1) vus.push(v[champ]); });
+    return vus.sort();
+  }
+  function opter(sel, valeurs) {
+    if (!sel) return;
+    valeurs.forEach(function (val) {
+      var o = document.createElement("option");
+      o.value = val; o.textContent = val;
+      sel.appendChild(o);
+    });
+  }
+
   function remplirFiltres() {
-    function uniq(champ) {
-      var vus = [];
-      vehicules.forEach(function (v) { if (v[champ] && vus.indexOf(v[champ]) === -1) vus.push(v[champ]); });
-      return vus.sort();
-    }
-    function opter(sel, valeurs) {
-      if (!sel) return;
-      valeurs.forEach(function (val) {
-        var o = document.createElement("option");
-        o.value = val; o.textContent = val;
-        sel.appendChild(o);
-      });
-    }
-    opter($("#f-marque"), uniq("marque"));
-    opter($("#f-categorie"), uniq("categorie"));
-    opter($("#f-energie"), uniq("energie"));
+    var v = vehiculesOnly();
+    opter($("#f-marque"), uniq(v, "marque"));
+    opter($("#f-categorie"), uniq(v, "categorie"));
+    opter($("#f-energie"), uniq(v, "energie"));
   }
 
   /* ---------------- interactions ---------------- */
   function wire() {
     remplirFiltres();
     renderVehicules();
+    renderPieces();
 
     var map = { "#f-marque": "marque", "#f-categorie": "categorie", "#f-energie": "energie" };
     Object.keys(map).forEach(function (sel) {
@@ -237,14 +289,11 @@
       if (node) node.addEventListener("change", function () { etat[map[sel]] = node.value; etat.montre = PLAFOND; renderVehicules(); });
     });
 
-    // bouton "Voir les autres" : affiche tout le reste du catalogue
     var vp = $("#voir-plus");
-    if (vp) vp.addEventListener("click", function () {
-      etat.montre = vehicules.length + 1;
-      renderVehicules();
-    });
+    if (vp) vp.addEventListener("click", function () { etat.montre = vehiculesOnly().length + 1; renderVehicules(); });
+    var pp = $("#pieces-plus");
+    if (pp) pp.addEventListener("click", function () { etat.montreP = piecesOnly().length + 1; renderPieces(); });
 
-    // recherche du hero
     var hf = $("#hero-form");
     if (hf) hf.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -256,28 +305,24 @@
       if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    // menu mobile
     var burger = $("#burger"), nav = $("#nav");
     if (burger && nav) burger.addEventListener("click", function () { nav.classList.toggle("open"); });
     $all("#nav a").forEach(function (a) {
       a.addEventListener("click", function () { if (nav) nav.classList.remove("open"); });
     });
 
-    // formulaire de contact -> message WhatsApp pre-rempli (aucun serveur requis)
     var form = $("#contact-form");
     if (form) form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var nom = ($("#c-nom") || {}).value || "";
       var tel = ($("#c-tel") || {}).value || "";
       var besoin = ($("#c-besoin") || {}).value || "";
-      var msg = "Bonjour Damba Auto,\nNom : " + nom + "\nTéléphone : " + tel + "\nBesoin : " + besoin;
-      window.open(waLink(msg), "_blank", "noopener");
+      var msg = "Bonjour Damba Auto,\nNom : " + nom + "\nTelephone : " + tel + "\nBesoin : " + besoin;
+      window.open(waLink(C.leger.wa, msg), "_blank", "noopener");
     });
 
-    // annee dans le pied de page
     var y = $("#year"); if (y) y.textContent = new Date().getFullYear();
 
-    // apparition au scroll
     var reveals = $all(".reveal");
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (entries) {
@@ -293,7 +338,6 @@
     loadVehicules().then(function (list) { vehicules = list; wire(); });
   }
 
-  // PWA : enregistre le service worker (installation sur l'ecran d'accueil + hors ligne).
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
     var https = location.protocol === "https:";

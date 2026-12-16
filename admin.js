@@ -10,6 +10,7 @@
   var SB = window.DAMBA_SUPABASE || {};
   var BUCKET = SB.bucket || "vehicules";
   var MAXPHOTOS = 10;
+  var C = window.DAMBA_CONTACTS || {};
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function msg(node, text, kind) { node.textContent = text || ""; node.className = "msg" + (kind ? " " + kind : ""); }
@@ -113,6 +114,30 @@
     resetForm(); loadList();
   }
 
+  /* ---------- routage des numeros selon la categorie ---------- */
+  function groupeOf(cat) {
+    var c = String(cat || "");
+    if (/pi[e\u00e8]ce|piece|filtre|batterie|pneu|plaquette|frein|amortisseur|alternateur|d[\u00e9]marreur|radiateur|phare|pare-chocs|r[\u00e9]troviseur|courroie|bougie|essuie/i.test(c)) return "pieces";
+    if (/camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque/i.test(c)) return "lourd";
+    return "leger";
+  }
+  function routeText(cat) {
+    var g = groupeOf(cat);
+    var co = g === "lourd" ? C.lourd : g === "pieces" ? C.pieces : C.leger;
+    var fixe = g === "pieces" ? C.fixePieces : C.fixeVehicules;
+    var type = g === "pieces" ? "Pièce détachée" : g === "lourd" ? "Poids lourd" : "Véhicule léger";
+    return "Type : " + type + "   |   Commercial (vente / services) : " + (co && co.label) +
+      "   |   Administratif (carte grise, douane, papiers) : " + (fixe && fixe.label) +
+      (fixe && fixe.bureau ? " (" + fixe.bureau + ")" : "");
+  }
+  function updateRoute() {
+    var box = $("#route-info"); if (!box) return;
+    var cat = ($("#f-marque") ? $("#f-marque").value + " " : "") +
+      ($("#f-modele") ? $("#f-modele").value + " " : "") +
+      ($("#f-categorie") ? $("#f-categorie").value : "");
+    box.textContent = routeText(cat);
+  }
+
   /* ---------- liste ---------- */
   function loadList() {
     return rest("/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc")
@@ -155,6 +180,7 @@
     $("#f-photos").value = "";
     renderSlots();
     msg($("#form-msg"), "");
+    updateRoute();
   }
   function val(id) { var n = $(id); return n ? n.value.trim() : ""; }
   function editRow(v) {
@@ -172,6 +198,7 @@
     $("#f-description").value = v.description || "";
     $("#f-photos").value = ""; renderSlots();
     msg($("#form-msg"), "");
+    updateRoute();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function readForm() {
@@ -316,6 +343,9 @@
     $("#cancel").addEventListener("click", resetForm);
     $("#veh-form").addEventListener("submit", function (ev) { ev.preventDefault(); save(); });
     $("#f-photos").addEventListener("change", function (ev) { addFiles(ev.target.files); ev.target.value = ""; });
+    ["#f-marque", "#f-modele", "#f-categorie"].forEach(function (id) {
+      var n = $(id); if (n) { n.addEventListener("change", updateRoute); n.addEventListener("input", updateRoute); }
+    });
     // Session enregistrée : on la rafraîchit avant d'entrer (sinon retour à la connexion).
     if (token && configured()) {
       doRefresh().then(function () { enterApp(); }).catch(function () { clearSession(); });

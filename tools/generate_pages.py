@@ -9,8 +9,21 @@ import json, os, re, sys, unicodedata, datetime, urllib.request, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get("SITE_URL", "https://dambaauto.com").rstrip("/")
-WA = "22376743473"
-PHONE = "+223" + "76743473"
+# --- Routage des numeros (regle metier Damba Auto) ---
+FIXE_VEH    = "+223" + "20230810"   # bureau des vehicules (administratif vehicules)
+FIXE_PIECES = "+223" + "20257573"   # bureau des pieces detachees (administratif pieces)
+LEGER  = {"phone": "+223" + "76743473", "wa": "22376743473", "label": "76 74 34 73"}
+LOURD  = {"phone": "+223" + "77373762", "wa": "22376743472", "label": "77 37 37 62 / 76 74 34 72"}
+PIECES = {"phone": "+223" + "76004601", "wa": "22376004601", "label": "66 00 46 01 / 76 00 46 01"}
+
+
+def groupe_of(v):
+    c = " ".join(str(v.get(k) or "") for k in ("marque", "modele", "categorie"))
+    if re.search(r"pi[e\u00e8]ce|piece|filtre|batterie|pneu|plaquette|frein|amortisseur|alternateur|d[\u00e9]marreur|radiateur|phare|pare-chocs|r[\u00e9]troviseur|courroie|bougie|essuie", c, re.I):
+        return "pieces"
+    if re.search(r"camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque", c, re.I):
+        return "lourd"
+    return "leger"
 
 
 def read_cfg():
@@ -84,9 +97,10 @@ TEMPLATE = """<!doctype html>
     <ul class="vh-specs">{{SPECS}}</ul>
     <div class="vh-cta">
       <p class="vh-desc">{{DESC_LONG}}</p>
-      <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial</a>
+      <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
       <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
-      <p class="vh-note">Prix et disponibilité communiqués par téléphone. Parc Damba Auto — Bamako, Mali.</p>
+      <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Administratif : {{FIXELABEL}}</a>
+      <p class="vh-note">Prix et disponibilité communiqués par téléphone. Démarches administratives (carte grise, douane, papiers, SAV) : bureau compétent au {{FIXELABEL}}. Parc Damba Auto — Bamako, Mali.</p>
     </div>
   </div>
 </main>
@@ -100,6 +114,10 @@ TEMPLATE = """<!doctype html>
 
 def render(v):
     slug = slug_of(v)
+    g = groupe_of(v)
+    co = LOURD if g == "lourd" else (PIECES if g == "pieces" else LEGER)
+    fixe = FIXE_PIECES if g == "pieces" else FIXE_VEH
+    fixe_label = "20 25 75 73" if g == "pieces" else "20 23 08 10"
     url = "%s/v/%s.html" % (SITE, slug)
     nom = "%s %s" % (v["marque"], v["modele"])
     titre = "%s %s %s — Damba Auto Bamako" % (v["marque"], v["modele"], v.get("annee") or "")
@@ -125,10 +143,10 @@ def render(v):
         "vehicleTransmission": v.get("boite"), "image": photos, "description": long_desc,
         "mileageFromOdometer": ({"@type": "QuantitativeValue", "value": v.get("km"), "unitCode": "KMT"} if v.get("km") else None),
         "offers": {"@type": "Offer", "availability": "https://schema.org/" + stock,
-                   "seller": {"@type": "AutoDealer", "name": "Damba Auto SARL", "telephone": PHONE,
+                   "seller": {"@type": "AutoDealer", "name": "Damba Auto SARL", "telephone": co["phone"],
                               "address": {"@type": "PostalAddress", "addressLocality": "Bamako", "addressCountry": "ML"}}},
     }
-    wa = "https://wa.me/%s?text=%s" % (WA, urllib.parse.quote(
+    wa = "https://wa.me/%s?text=%s" % (co["wa"], urllib.parse.quote(
         "Bonjour Damba Auto, je suis interesse par le %s %s. Pouvez-vous m'en dire plus ?" % (nom, v.get("annee") or "")))
 
     out = TEMPLATE
@@ -136,7 +154,9 @@ def render(v):
                    ("CATEGORIE", esc(v.get("categorie") or "Véhicule")),
                    ("H1", esc("%s %s" % (nom, v.get("annee") or ""))), ("STATUT", esc(v.get("statut") or "Disponible")),
                    ("GALLERY", gallery), ("SPECS", "".join(specs)), ("DESC_LONG", esc(long_desc)),
-                   ("PHONE", PHONE), ("WA", esc(wa)), ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
+                   ("PHONE", co["phone"]), ("WA", esc(wa)), ("COL", co["label"]),
+                   ("FIXE", fixe), ("FIXELABEL", fixe_label),
+                   ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
         out = out.replace("{{%s}}" % k, val)
     return slug, out
 

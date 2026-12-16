@@ -14,7 +14,12 @@ Damba Auto SARL est un concessionnaire automobile basé à Bamako (Mali), à Dao
 - [Véhicules disponibles](https://dambaauto.com/#vehicules) : fiches détaillées par modèle et année.
 
 ## Contact
-- Téléphone : +223 20 23 08 10 (standard) ; 76 74 34 73 (commercial)
+- Téléphone (routage par activité) :
+  - Bureau des véhicules (administratif : carte grise, douane, papiers, SAV) : +223 20 23 08 10 — pour tous les véhicules (légers et poids lourds).
+  - Commercial véhicules légers (berline, SUV, pick-up, utilitaire) : 76 74 34 73.
+  - Commercial poids lourds (camion, engin) : 77 37 37 62 / 76 74 34 72.
+  - Bureau des pièces détachées (administratif pièces) : +223 20 25 75 73.
+  - Commercial pièces détachées : 66 00 46 01 / 76 00 46 01.
 - Email : dambaautosarl@gmail.com
 - Adresse : Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali
 - Horaires : lundi–vendredi 8h–18h ; samedi 9h–14h

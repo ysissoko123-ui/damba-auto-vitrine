@@ -3,6 +3,24 @@
    Valeurs PUBLIQUES (la clé "publishable"/"anon" de Supabase est
    faite pour être exposée dans le navigateur). Aucun secret ici.
    ============================================================ */
+
+/* Routage des numéros de téléphone (regle metier Damba Auto) :
+   - ADMINISTRATIF  -> ligne fixe du bureau concerne
+       * vehicules (carte grise, douane, papiers, SAV) : bureau des vehicules
+       * pieces detachees                              : bureau des pieces
+   - COMMERCIAL     -> mobiles selon l'activite
+       * vehicules legers (berline, SUV, pick-up, utilitaire) : 76 74 34 73
+       * poids lourds (camion, engin)                          : 77 37 37 62 / 76 74 34 72
+       * pieces detachees                                      : 66 00 46 01 / 76 00 46 01
+   Les poids lourds partagent la MEME ligne fixe que les vehicules legers. */
+window.DAMBA_CONTACTS = {
+  fixeVehicules: { tel: "+22320230810", label: "20 23 08 10",    bureau: "Bureau des vehicules" },
+  fixePieces:    { tel: "+22320257573", label: "20 25 75 73",    bureau: "Bureau des pieces detachees" },
+  leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73",               libelle: "Vehicules legers" },
+  lourd:  { tel: "+22377373762", wa: "22376743472", label: "77 37 37 62 / 76 74 34 72", libelle: "Poids lourds" },
+  pieces: { tel: "+22376004601", wa: "22376004601", label: "66 00 46 01 / 76 00 46 01", libelle: "Pieces detachees" }
+};
+
 window.DAMBA_SUPABASE = {
   url: "https://yavmrthktlizhjzhudxb.supabase.co",
   anonKey: "sb_publishable_eq_kJ0UyzgYDZ_UCjIfQlA_u9aNZ5dL",
