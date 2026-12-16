@@ -147,7 +147,7 @@
   function renderList(rows) {
     $("#count").textContent = rows.length;
     var box = $("#list"); box.textContent = "";
-    if (!rows.length) { var e1 = document.createElement("p"); e1.className = "muted"; e1.textContent = "Aucun véhicule. Clique « Nouveau »."; box.appendChild(e1); return; }
+    if (!rows.length) { var e1 = document.createElement("p"); e1.className = "muted"; e1.textContent = "Aucun article. Clique « Nouveau »."; box.appendChild(e1); return; }
     rows.forEach(function (v) {
       var row = document.createElement("div"); row.className = "row";
       var img = document.createElement("img");
@@ -175,7 +175,7 @@
   /* ---------- formulaire ---------- */
   function resetForm() {
     state = { editing: null, photos: [], original: [], files: [] };
-    $("#form-title").textContent = "Ajouter un véhicule";
+    $("#form-title").textContent = "Ajouter un véhicule ou une pièce";
     $("#veh-form").reset();
     $("#f-photos").value = "";
     renderSlots();
