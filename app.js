@@ -16,7 +16,8 @@
   var MAXPH = 10;
 
   var vehicules = window.DAMBA_VEHICULES || [];
-  var etat = { q: "", marque: "", categorie: "", energie: "" };
+  var PLAFOND = 6; // nombre de véhicules affichés au départ
+  var etat = { q: "", marque: "", categorie: "", energie: "", montre: PLAFOND };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -152,7 +153,7 @@
     body.appendChild(specs);
 
     var actions = el("div", "price");
-    var call = el("a", "btn btn-or btn-sm", "Appeler");
+    var call = el("a", "btn btn-or btn-sm", "Appeler le commercial");
     call.href = "tel:+22376743473";
     actions.appendChild(call);
 
@@ -185,13 +186,25 @@
     if (!grid) return;
     grid.textContent = "";
     var liste = vehicules.filter(passe);
+    var montre = Math.min(etat.montre, liste.length);
     if (!liste.length) {
       grid.appendChild(el("div", "empty", "Aucun véhicule ne correspond à votre recherche. Appelez-nous ou écrivez-nous sur WhatsApp, nous trouvons le véhicule qu'il vous faut."));
     } else {
-      liste.forEach(function (v) { grid.appendChild(vehiculeCard(v)); });
+      liste.slice(0, montre).forEach(function (v) { grid.appendChild(vehiculeCard(v)); });
     }
     var c = $("#vehicule-count");
-    if (c) c.textContent = liste.length + (liste.length > 1 ? " véhicules" : " véhicule");
+    if (c) c.textContent = liste.length + (liste.length > 1 ? " résultats" : " résultat");
+    // bouton "Voir les autres"
+    var wrap = $("#voir-plus-wrap");
+    var btn = $("#voir-plus");
+    if (wrap && btn) {
+      if (liste.length > montre) {
+        btn.textContent = "Voir les autres (" + (liste.length - montre) + ")";
+        wrap.hidden = false;
+      } else {
+        wrap.hidden = true;
+      }
+    }
   }
 
   function remplirFiltres() {
@@ -221,20 +234,14 @@
     var map = { "#f-marque": "marque", "#f-categorie": "categorie", "#f-energie": "energie" };
     Object.keys(map).forEach(function (sel) {
       var node = $(sel);
-      if (node) node.addEventListener("change", function () { etat[map[sel]] = node.value; renderVehicules(); });
+      if (node) node.addEventListener("change", function () { etat[map[sel]] = node.value; etat.montre = PLAFOND; renderVehicules(); });
     });
 
-    // bouton "Voir tous les véhicules" : réinitialise les filtres et montre tout le catalogue
-    var vt = $("#voir-tous");
-    if (vt) vt.addEventListener("click", function () {
-      etat.q = ""; etat.marque = ""; etat.categorie = ""; etat.energie = "";
-      var hq = $("#hero-q"); if (hq) hq.value = "";
-      ["#f-marque", "#f-categorie", "#f-energie"].forEach(function (s) {
-        var n = $(s); if (n) n.value = "";
-      });
+    // bouton "Voir les autres" : affiche tout le reste du catalogue
+    var vp = $("#voir-plus");
+    if (vp) vp.addEventListener("click", function () {
+      etat.montre = vehicules.length + 1;
       renderVehicules();
-      var cible = $("#vehicules");
-      if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     // recherche du hero
@@ -243,6 +250,7 @@
       ev.preventDefault();
       var q = $("#hero-q");
       etat.q = q ? q.value.trim() : "";
+      etat.montre = PLAFOND;
       renderVehicules();
       var cible = $("#vehicules");
       if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
