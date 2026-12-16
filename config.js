@@ -17,7 +17,7 @@ window.DAMBA_CONTACTS = {
   fixeVehicules: { tel: "+22320230810", label: "20 23 08 10",    bureau: "Bureau des vehicules" },
   fixePieces:    { tel: "+22320257573", label: "20 25 75 73",    bureau: "Bureau des pieces detachees" },
   leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73",               libelle: "Vehicules legers" },
-  lourd:  { tel: "+22377373762", wa: "22376743472", label: "77 37 37 62 / 76 74 34 72", libelle: "Poids lourds" },
+  lourd:  { tel: "+22377373762", wa: "22376743473", label: "77 37 37 62 / 76 74 34 73", libelle: "Poids lourds" },
   pieces: { tel: "+22376004601", wa: "22376004601", label: "66 00 46 01 / 76 00 46 01", libelle: "Pieces detachees" }
 };
 
