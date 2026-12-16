@@ -9,8 +9,8 @@
 
   var CONFIG = {
     whatsapp: "22376743473",          // format international, sans + ni espace
-    tel1: "+223****0810",             // +223 20 23 08 10
-    tel2: "+223****3473"              // 76 74 34 73
+    tel1: "+22320230810",             // +223 20 23 08 10
+    tel2: "+22376743473"              // 76 74 34 73
   };
   var SB = window.DAMBA_SUPABASE || {};
   var MAXPH = 10;
@@ -153,7 +153,7 @@
 
     var actions = el("div", "price");
     var call = el("a", "btn btn-or btn-sm", "Appeler");
-    call.href = "tel:+223****3473";
+    call.href = "tel:+22376743473";
     actions.appendChild(call);
 
     var msg = "Bonjour Damba Auto, je suis interesse par le " + v.marque + " " + v.modele +
@@ -222,6 +222,19 @@
     Object.keys(map).forEach(function (sel) {
       var node = $(sel);
       if (node) node.addEventListener("change", function () { etat[map[sel]] = node.value; renderVehicules(); });
+    });
+
+    // bouton "Voir tous les véhicules" : réinitialise les filtres et montre tout le catalogue
+    var vt = $("#voir-tous");
+    if (vt) vt.addEventListener("click", function () {
+      etat.q = ""; etat.marque = ""; etat.categorie = ""; etat.energie = "";
+      var hq = $("#hero-q"); if (hq) hq.value = "";
+      ["#f-marque", "#f-categorie", "#f-energie"].forEach(function (s) {
+        var n = $(s); if (n) n.value = "";
+      });
+      renderVehicules();
+      var cible = $("#vehicules");
+      if (cible) cible.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     // recherche du hero

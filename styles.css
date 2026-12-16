@@ -183,6 +183,7 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 .filters select:focus { border-color: var(--or); }
 .filters option { color: #111; }
 .filters .count { margin-left: auto; color: var(--gris-2); font-size: .88rem; }
+.filters .voir-tous { font-size: .8rem; padding: .62rem 1rem; white-space: nowrap; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 1rem; align-items: start; }
 .card {
