@@ -107,7 +107,7 @@ TEMPLATE = """<!doctype html>
   </div>
 </main>
 <footer class="vh-foot wrap">
-  <p>Damba Auto SARL — Vente, location et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
+  <p>Damba Auto SARL — Vente, location longue durée (LLD) et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
 </footer>
 </body>
 </html>
