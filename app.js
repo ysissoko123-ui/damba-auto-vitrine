@@ -152,7 +152,7 @@
     body.appendChild(specs);
 
     var actions = el("div", "price");
-    var call = el("a", "btn btn-or btn-sm", "Appeler le commercial");
+    var call = el("a", "btn btn-or btn-sm", "Appeler");
     call.href = "tel:+223****3473";
     actions.appendChild(call);
 
