@@ -12,7 +12,7 @@ SITE = os.environ.get("SITE_URL", "https://dambaauto.com").rstrip("/")
 FIXE_VEH    = "+223" + "20230810"   # bureau des vehicules
 FIXE_PIECES = "+223" + "20257573"   # bureau des pieces detachees
 LEGER  = {"phone": "+223" + "76743473", "wa": "22376743473", "label": "76 74 34 73"}
-PIECES = {"phone": "+223" + "76004601", "wa": "22376004601", "label": "66 00 46 01 / 76 00 46 01"}
+PIECES = {"phone": "+223" + "76004601", "wa": "22366004601", "label": "66 00 46 01 / 76 00 46 01"}
 
 # Quel bureau/numero commercial pour chaque service.
 GROUPES = {
