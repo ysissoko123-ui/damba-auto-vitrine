@@ -28,7 +28,7 @@
   <!-- 1) Connexion -->
   <section id="login" class="card">
     <h1>Connexion administrateur</h1>
-    <p class="muted">Connecte-toi avec ton compte créé dans Supabase.</p>
+    <p class="muted">Connecte-toi avec ton compte créé dans Supabase. Chaque compte voit uniquement son secteur.</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -47,36 +47,42 @@
       <button id="new" class="btn ghost" type="button">Nouveau</button>
     </div>
 
+    <p id="role-banner" class="route" aria-live="polite"></p>
+
     <form id="veh-form" class="card" autocomplete="off">
       <div class="grid2">
+        <div id="wrap-secteur" hidden>
+          <label for="f-secteur">Type d'article</label>
+          <select id="f-secteur">
+            <option value="vehicule">Véhicule</option>
+            <option value="piece">Pièce détachée</option>
+          </select>
+        </div>
+
         <div><label for="f-marque">Marque *</label><input id="f-marque" required placeholder="Toyota"></div>
-        <div><label for="f-modele">Modèle *</label><input id="f-modele" required placeholder="Hilux"></div>
-        <div><label for="f-annee">Année</label><input id="f-annee" type="number" inputmode="numeric" min="1980" max="2100" placeholder="2020"></div>
-        <div><label for="f-km">Kilométrage</label><input id="f-km" type="number" inputmode="numeric" min="0" placeholder="60000"></div>
-        <div><label for="f-categorie">Catégorie</label>
-          <select id="f-categorie">
-            <option value="">—</option>
-            <option>Berline</option><option>SUV</option><option>Pick-up</option>
-            <option>Utilitaire</option><option>Camion</option><option>Engin</option>
-            <option>Pièces détachées</option>
-          </select></div>
-        <div><label for="f-energie">Énergie</label>
+        <div><label for="f-modele" id="lbl-modele">Modèle *</label><input id="f-modele" required placeholder="Hilux"></div>
+
+        <!-- Champs véhicule uniquement -->
+        <div class="only-veh"><label for="f-annee">Année</label><input id="f-annee" type="number" inputmode="numeric" min="1980" max="2100" placeholder="2020"></div>
+        <div class="only-veh"><label for="f-km">Kilométrage</label><input id="f-km" type="number" inputmode="numeric" min="0" placeholder="60000"></div>
+        <div class="only-veh"><label for="f-energie">Énergie</label>
           <select id="f-energie">
             <option value="">—</option>
             <option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option>
           </select></div>
-        <div><label for="f-boite">Boîte</label>
+        <div class="only-veh"><label for="f-boite">Boîte</label>
           <select id="f-boite"><option value="">—</option><option>Manuelle</option><option>Automatique</option></select></div>
-        <div><label for="f-etat">État</label><input id="f-etat" placeholder="Très bon"></div>
+
+        <!-- Champs pièce uniquement -->
+        <div class="only-piece"><label for="f-reference">Référence</label><input id="f-reference" placeholder="04465-0K090"></div>
+        <div class="only-piece"><label for="f-compatibilite">Compatibilité</label><input id="f-compatibilite" placeholder="Hilux 2016-2020, Fortuner…"></div>
+
+        <!-- Champs communs -->
+        <div><label for="f-categorie" id="lbl-categorie">Catégorie</label><select id="f-categorie"></select></div>
+        <div><label for="f-etat" id="lbl-etat">État</label><input id="f-etat" placeholder="Très bon"></div>
         <div><label for="f-statut">Statut</label>
           <select id="f-statut"><option>Disponible</option><option>Réservé</option><option>Vendu</option></select></div>
-        <div><label for="f-img">Illustration (si pas de photo)</label>
-          <select id="f-img">
-            <option value="berline">Berline</option><option value="suv">SUV</option>
-            <option value="pickup">Pick-up</option><option value="utilitaire">Utilitaire</option>
-            <option value="camion">Camion</option><option value="engin">Engin</option>
-            <option value="pieces">Pièce détachée</option>
-          </select></div>
+        <div><label for="f-img">Illustration (si pas de photo)</label><select id="f-img"></select></div>
         <div><label for="f-ordre">Ordre d'affichage</label><input id="f-ordre" type="number" inputmode="numeric" min="0" placeholder="0"></div>
         <div class="check"><label><input id="f-nouveau" type="checkbox"> Marquer comme « Nouveau »</label></div>
       </div>

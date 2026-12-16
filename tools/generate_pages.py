@@ -19,7 +19,13 @@ EMAIL  = "dambaautosarl@gmail.com"
 
 
 def groupe_of(v):
+    if v.get("secteur") == "piece":
+        return "pieces"
     c = " ".join(str(v.get(k) or "") for k in ("marque", "modele", "categorie"))
+    if v.get("secteur") == "vehicule":
+        if re.search(r"camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque", c, re.I):
+            return "lourd"
+        return "leger"
     if re.search(r"pi[e\u00e8]ce|piece|filtre|batterie|pneu|plaquette|frein|amortisseur|alternateur|d[\u00e9]marreur|radiateur|phare|pare-chocs|r[\u00e9]troviseur|courroie|bougie|essuie", c, re.I):
         return "pieces"
     if re.search(r"camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque", c, re.I):

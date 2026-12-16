@@ -37,9 +37,15 @@
   /* ---------------- routage des numeros ---------------- */
   // Un article appartient a UN groupe : "leger", "lourd" ou "pieces".
   function groupeDe(v) {
-    // On lit marque + modele + categorie : un "BUS" ou un "TRACTEUR" peut etre
-    // classe "Utilitaire" en base tout en etant un poids lourd.
+    // Le champ "secteur" (piece/vehicule) prime quand il est renseigne.
+    // Sinon on lit marque + modele + categorie : un "BUS" ou un "TRACTEUR" peut
+    // etre classe "Utilitaire" en base tout en etant un poids lourd.
+    if (v && v.secteur === "piece") return "pieces";
     var c = String((v && v.marque) || "") + " " + String((v && v.modele) || "") + " " + String((v && v.categorie) || "");
+    if (v && v.secteur === "vehicule") {
+      if (/camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque/i.test(c)) return "lourd";
+      return "leger";
+    }
     if (/pi[e\u00e8]ce|piece|filtre|batterie|pneu|plaquette|frein|amortisseur|alternateur|d[\u00e9]marreur|radiateur|phare|pare-chocs|r[\u00e9]troviseur|courroie|bougie|essuie/i.test(c)) return "pieces";
     if (/camion|engin|poids|bus|autocar|minibus|tracteur|benne|pelle|chargeuse|bulldozer|semi|tombereau|10 roues|6 roues|2 pont|remorque/i.test(c)) return "lourd";
     return "leger";
