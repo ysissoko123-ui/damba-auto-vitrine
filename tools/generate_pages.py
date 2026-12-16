@@ -109,6 +109,7 @@ TEMPLATE = """<!doctype html>
 <footer class="vh-foot wrap">
   <p>Damba Auto SARL — Vente, location longue durée (LLD) et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
 </footer>
+<script src="../vehicule.js"></script>
 </body>
 </html>
 """
@@ -129,8 +130,8 @@ def render(v):
 
     photos = [p for p in (v.get("photos") or []) if p] or ["%s/img/%s.svg" % (SITE, v.get("img") or "berline")]
     gallery = "".join(
-        '<a class="ph" href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s — photo %d" loading="lazy"></a>'
-        % (esc(p), esc(p), esc(nom), i + 1) for i, p in enumerate(photos))
+        '<button class="ph" type="button" data-full="%s" aria-label="Agrandir la photo %d"><img src="%s" alt="%s — photo %d" loading="lazy"></button>'
+        % (esc(p), i + 1, esc(p), esc(nom), i + 1) for i, p in enumerate(photos))
 
     specs = []
     for lbl, val in [("Année", v.get("annee")), ("Kilométrage", ("%s km" % format(v["km"], ",").replace(",", " ")) if v.get("km") else None),

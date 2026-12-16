@@ -12,7 +12,7 @@
    ============================================================ */
 "use strict";
 
-var VERSION = "v6";
+var VERSION = "v7";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
@@ -26,6 +26,7 @@ var SHELL_FILES = [
   "./config.js",
   "./data/vehicules.js",
   "./app.js",
+  "./vehicule.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
