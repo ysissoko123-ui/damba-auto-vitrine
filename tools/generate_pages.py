@@ -15,6 +15,7 @@ FIXE_PIECES = "+223" + "20257573"   # bureau des pieces detachees (administratif
 LEGER  = {"phone": "+223" + "76743473", "wa": "22376743473", "label": "76 74 34 73"}
 LOURD  = {"phone": "+223" + "77373762", "wa": "22376743473", "label": "77 37 37 62 / 76 74 34 73"}
 PIECES = {"phone": "+223" + "76004601", "wa": "22366004601", "label": "66 00 46 01 / 76 00 46 01"}
+EMAIL  = "dambaautosarl@gmail.com"
 
 
 def groupe_of(v):
@@ -100,7 +101,8 @@ TEMPLATE = """<!doctype html>
       <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
       <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
       <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Appeler le bureau : {{FIXELABEL}}</a>
-      <p class="vh-note">Prix et disponibilité communiqués par téléphone. Parc Damba Auto — Bamako, Mali.</p>
+      <a class="btn btn-ghost btn-lg" href="mailto:{{EMAIL}}?subject=Commande%20ou%20partenariat%20%E2%80%94%20Damba%20Auto">Commander ou devenir partenaire (e-mail)</a>
+      <p class="vh-note">Prix et disponibilité communiqués par téléphone ou par e-mail. Parc Damba Auto — Bamako, Mali.</p>
     </div>
   </div>
 </main>
@@ -155,7 +157,7 @@ def render(v):
                    ("H1", esc("%s %s" % (nom, v.get("annee") or ""))), ("STATUT", esc(v.get("statut") or "Disponible")),
                    ("GALLERY", gallery), ("SPECS", "".join(specs)), ("DESC_LONG", esc(long_desc)),
                    ("PHONE", co["phone"]), ("WA", esc(wa)), ("COL", co["label"]),
-                   ("FIXE", fixe), ("FIXELABEL", fixe_label),
+                   ("FIXE", fixe), ("FIXELABEL", fixe_label), ("EMAIL", EMAIL),
                    ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
         out = out.replace("{{%s}}" % k, val)
     return slug, out

@@ -378,3 +378,8 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 /* titres de services cliquables */
 .svc h3 a{color:inherit;text-decoration:none}
 .svc h3 a:hover{color:var(--or)}
+
+/* --- CTA e-mail / commande & partenariat --- */
+.head-actions .tel.mail { color: var(--or); }
+.sec-head .ctas { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.form .btn.full + .btn.full { margin-top: .6rem; }

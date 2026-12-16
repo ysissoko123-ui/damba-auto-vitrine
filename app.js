@@ -9,6 +9,7 @@
   "use strict";
 
   var C = window.DAMBA_CONTACTS || {
+    email: "dambaautosarl@gmail.com",
     fixeVehicules: { tel: "+22320230810", label: "20 23 08 10", bureau: "Bureau des vehicules" },
     fixePieces:    { tel: "+22320257573", label: "20 25 75 73", bureau: "Bureau des pieces detachees" },
     leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73" },
@@ -309,13 +310,30 @@
     });
 
     var form = $("#contact-form");
+    function formData() {
+      return {
+        nom: ($("#c-nom") || {}).value || "",
+        tel: ($("#c-tel") || {}).value || "",
+        email: ($("#c-email") || {}).value || "",
+        besoin: ($("#c-besoin") || {}).value || ""
+      };
+    }
+    function corpsMessage(d) {
+      return "Bonjour Damba Auto,\nNom : " + d.nom + "\nTelephone : " + d.tel +
+        (d.email ? "\nEmail : " + d.email : "") + "\nBesoin : " + d.besoin;
+    }
     if (form) form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var nom = ($("#c-nom") || {}).value || "";
-      var tel = ($("#c-tel") || {}).value || "";
-      var besoin = ($("#c-besoin") || {}).value || "";
-      var msg = "Bonjour Damba Auto,\nNom : " + nom + "\nTelephone : " + tel + "\nBesoin : " + besoin;
-      window.open(waLink(C.leger.wa, msg), "_blank", "noopener");
+      window.open(waLink(C.leger.wa, corpsMessage(formData())), "_blank", "noopener");
+    });
+    var mailBtn = $("#contact-email");
+    if (mailBtn) mailBtn.addEventListener("click", function () {
+      var d = formData();
+      if (!d.nom && !d.besoin) { alert("Indiquez au moins votre nom et votre besoin."); return; }
+      var sujet = "Commande / devis / partenariat \u2014 Damba Auto";
+      var url = "mailto:" + (C.email || "dambaautosarl@gmail.com") +
+        "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corpsMessage(d));
+      window.location.href = url;
     });
 
     var y = $("#year"); if (y) y.textContent = new Date().getFullYear();

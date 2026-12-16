@@ -12,8 +12,11 @@
        * vehicules legers (berline, SUV, pick-up, utilitaire) : 76 74 34 73
        * poids lourds (camion, engin)                          : 77 37 37 62 / 76 74 34 72
        * pieces detachees                                      : 66 00 46 01 / 76 00 46 01
-   Les poids lourds partagent la MEME ligne fixe que les vehicules legers. */
+   Les poids lourds partagent la MEME ligne fixe que les vehicules legers.
+   E-MAIL : canal pour COMMANDER et NOUVEAUX PARTENARIATS (entreprises, ONG,
+   institutions, importateurs, clients etrangers). */
 window.DAMBA_CONTACTS = {
+  email: "dambaautosarl@gmail.com",
   fixeVehicules: { tel: "+22320230810", label: "20 23 08 10",    bureau: "Bureau des vehicules" },
   fixePieces:    { tel: "+22320257573", label: "20 25 75 73",    bureau: "Bureau des pieces detachees" },
   leger:  { tel: "+22376743473", wa: "22376743473", label: "76 74 34 73",               libelle: "Vehicules legers" },

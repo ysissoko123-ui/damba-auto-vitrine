@@ -13,6 +13,7 @@ FIXE_VEH    = "+223" + "20230810"   # bureau des vehicules
 FIXE_PIECES = "+223" + "20257573"   # bureau des pieces detachees
 LEGER  = {"phone": "+223" + "76743473", "wa": "22376743473", "label": "76 74 34 73"}
 PIECES = {"phone": "+223" + "76004601", "wa": "22366004601", "label": "66 00 46 01 / 76 00 46 01"}
+EMAIL  = "dambaautosarl@gmail.com"
 
 # Quel bureau/numero commercial pour chaque service.
 GROUPES = {
@@ -53,7 +54,8 @@ SERVICES = [
     ("Pourquoi choisir Damba Auto",
      "<ul><li>Un <strong>seul interlocuteur</strong>, du premier appel à l'entretien.</li>"
      "<li>Vente, <strong>location</strong>, <strong>import</strong> et <strong>pièces</strong> au même endroit.</li>"
-     "<li>Un parc à Bamako (Daoudabougou) et un réseau de garages partenaires.</li></ul>"),
+     "<li>Un parc à Bamako (Daoudabougou) et un réseau de garages partenaires.</li>"
+     "<li>Entreprises, ONG et institutions : <strong>devis écrit, facture et documents administratifs</strong>.</li></ul>"),
   ],
   "links": [("location-vehicules-bamako", "Location de véhicules à Bamako"),
             ("import-vehicules-mali", "Import et dédouanement"),
@@ -110,7 +112,9 @@ SERVICES = [
      "Nous vous donnons un montant global, pas une estimation floue.</p>"),
     ("Depuis l'Asie et l'Europe",
      "<p>Nous commandons en Asie et en Europe selon le modèle recherché, et nous vous accompagnons dans le choix "
-     "du véhicule et des options. Contactez-nous avec le modèle souhaité et nous revenons vers vous avec une proposition.</p>"),
+     "du véhicule et des options. Vous importez pour vous, pour votre entreprise, votre ONG ou votre activité de "
+     "négoce ? Nous commandons au volume et vous recevez un <strong>devis écrit</strong> (véhicule + fret + douane + taxes). "
+     "Contactez-nous avec le modèle souhaité et nous revenons vers vous avec une proposition.</p>"),
   ],
   "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
             ("location-vehicules-bamako", "Location de véhicules à Bamako"),
@@ -182,6 +186,7 @@ TPL = """<!doctype html>
     <a class="btn btn-or btn-lg" href="tel:{{PHONE}}">Appeler le commercial : {{COL}}</a>
     <a class="btn btn-ghost btn-lg" href="{{WA}}" target="_blank" rel="noopener">WhatsApp</a>
     <a class="btn btn-ghost btn-lg" href="tel:{{FIXE}}">Appeler le bureau : {{FIXELABEL}}</a>
+    <a class="btn btn-ghost btn-lg" href="mailto:{{EMAIL}}?subject=Commande%20ou%20partenariat%20%E2%80%94%20Damba%20Auto">Commander ou devenir partenaire (e-mail)</a>
   </div>
   <p class="svc-note">Parc Damba Auto — Avenue OUA, Daoudabougou (en face de la station Shell), Bamako, Mali. Lun–Ven 8h–18h · Sam 9h–14h.</p>
   <nav class="svc-links">{{LINKS}}</nav>
@@ -215,7 +220,7 @@ def build(s):
     out = TPL
     for k, v in [("TITLE", s["title"]), ("DESC", s["desc"]), ("URL", url), ("EYEBROW", s["eyebrow"]),
                  ("H1", s["h1"]), ("LEAD", s["lead"]), ("BODY", body), ("PHONE", co["phone"]), ("WA", wa),
-                 ("COL", co["label"]), ("FIXE", fixe), ("FIXELABEL", fixe_label),
+                 ("COL", co["label"]), ("FIXE", fixe), ("FIXELABEL", fixe_label), ("EMAIL", EMAIL),
                  ("LINKS", links), ("JSONLD", json.dumps(jsonld, ensure_ascii=False))]:
         out = out.replace("{{%s}}" % k, v)
     return out
