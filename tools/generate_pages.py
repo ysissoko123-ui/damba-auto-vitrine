@@ -183,7 +183,7 @@ def main():
         with open(os.path.join(vdir, slug + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(html)
         urls.append(("%s/v/%s" % (SITE, slug), "0.8"))
-    for slug in ("vente-vehicules-bamako",
+    for slug in ("vente-vehicules-bamako", "location-porte-vehicule-bamako",
                  "import-vehicules-mali", "pieces-detachees-entretien-bamako"):
         urls.append(("%s/services/%s" % (SITE, slug), "0.7"))
     today = datetime.date.today().isoformat()

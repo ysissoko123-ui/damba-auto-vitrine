@@ -19,6 +19,7 @@ EMAIL  = "dambaautosarl@gmail.com"
 GROUPES = {
     "vente-vehicules-bamako": "vehicules",
     "import-vehicules-mali": "vehicules",
+    "location-porte-vehicule-bamako": "vehicules",
     "pieces-detachees-entretien-bamako": "pieces",
 }
 
@@ -107,6 +108,38 @@ SERVICES = [
     ("Pourquoi c'est important",
      "<p>Sur les routes du Mali, un entretien suivi fait toute la différence sur la durée de vie d'un véhicule. "
      "C'est aussi pour cela que nos clients reviennent : on ne vend pas un véhicule, on accompagne un client.</p>"),
+  ],
+  "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
+            ("import-vehicules-mali", "Import et dédouanement")],
+ },
+ {
+  "slug": "location-porte-vehicule-bamako",
+  "eyebrow": "Location de porte-véhicule",
+  "h1": "Location de porte-véhicule à Bamako",
+  "title": "Location de porte-véhicule à Bamako — Damba Auto",
+  "desc": "Damba Auto SARL loue un camion porte-véhicule à Bamako pour transporter vos voitures et véhicules en sécurité. Conditions sur devis, selon le nombre de véhicules et la destination.",
+  "service": "Location de porte-véhicule",
+  "wa": "Bonjour Damba Auto, je souhaite louer un porte-véhicule. Pouvez-vous me donner les conditions ?",
+  "lead": "Besoin de déplacer un ou plusieurs véhicules ? Damba Auto SARL met à votre disposition un <strong>camion porte-véhicule</strong> pour transporter vos voitures, pick-up et utilitaires en toute sécurité.",
+  "sections": [
+    ("Quand utiliser un porte-véhicule",
+     "<ul>"
+     "<li>Transporter un ou plusieurs véhicules achetés ou importés.</li>"
+     "<li>Déplacer des véhicules entre Bamako et une autre ville.</li>"
+     "<li>Récupérer un véhicule au port ou après dédouanement.</li>"
+     "<li>Éviter de faire rouler un véhicule neuf sur la route.</li>"
+     "</ul>"),
+    ("Ce qui est inclus",
+     "<ul>"
+     "<li>Un camion porte-véhicule adapté à vos véhicules.</li>"
+     "<li>Chargement, arrimage et déchargement en sécurité.</li>"
+     "<li>Devis selon le nombre de véhicules et la destination.</li>"
+     "</ul>"),
+    ("Comment démarrer",
+     "<ol><li>Appelez le commercial ou écrivez-nous sur WhatsApp.</li>"
+     "<li>Indiquez le nombre de véhicules et le trajet.</li>"
+     "<li>Nous vous envoyons un devis écrit.</li></ol>"
+     "<p class=\"svc-note\">Conditions et tarif précisés dans le devis, selon le véhicule et la distance.</p>"),
   ],
   "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
             ("import-vehicules-mali", "Import et dédouanement")],
