@@ -41,7 +41,7 @@ d.text((x+wd+14,44),"SARL",font=f_sarl,fill=OR)
 # slogan officiel
 d.text((x,94),"Votre partenaire automobile au Mali",font=f_slogan,fill=(246,199,64))
 # services
-d.text((x,150),"Vente de véhicules  ·  Pièces automobiles  ·  Location longue durée  ·  Gestion de parc",font=f_sl,fill=(205,208,216))
+d.text((x,150),"Vente de véhicules  ·  Pièces automobiles  ·  Import à la demande  ·  Gestion de parc",font=f_sl,fill=(205,208,216))
 # location + site
 d.text((x,196),"Bamako, Mali   ·   dambaauto.com",font=f_sm,fill=GRIS)
 

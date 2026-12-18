@@ -1,7 +1,7 @@
 {
-  "name": "Damba Auto SARL — Véhicules, location et import à Bamako",
+  "name": "Damba Auto SARL — Véhicules, import et entretien à Bamako",
   "short_name": "Damba Auto",
-  "description": "Vente, location, import et entretien de véhicules à Bamako, Mali.",
+  "description": "Vente, import et entretien de véhicules à Bamako, Mali.",
   "lang": "fr",
   "id": "./",
   "start_url": "./index.html",

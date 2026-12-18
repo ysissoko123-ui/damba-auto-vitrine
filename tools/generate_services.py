@@ -18,7 +18,6 @@ EMAIL  = "dambaautosarl@gmail.com"
 # Quel bureau/numero commercial pour chaque service.
 GROUPES = {
     "vente-vehicules-bamako": "vehicules",
-    "location-vehicules-bamako": "vehicules",
     "import-vehicules-mali": "vehicules",
     "pieces-detachees-entretien-bamako": "pieces",
 }
@@ -53,42 +52,11 @@ SERVICES = [
      "<li>Vous repartez avec votre véhicule — et un interlocuteur pour l'entretien.</li></ol>"),
     ("Pourquoi choisir Damba Auto",
      "<ul><li>Un <strong>seul interlocuteur</strong>, du premier appel à l'entretien.</li>"
-     "<li>Vente, <strong>location longue durée (LLD)</strong>, <strong>import</strong> et <strong>pièces</strong> au même endroit.</li>"
+     "<li>Vente, <strong>import</strong> et <strong>pièces</strong> au même endroit.</li>"
      "<li>Un parc à Bamako (Daoudabougou) et un réseau de garages partenaires.</li>"
      "<li>Entreprises, ONG et institutions : <strong>devis écrit, facture et documents administratifs</strong>.</li></ul>"),
   ],
-  "links": [("location-vehicules-bamako", "Location longue durée (LLD) à Bamako"),
-            ("import-vehicules-mali", "Import et dédouanement"),
-            ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
- },
- {
-  "slug": "location-vehicules-bamako",
-  "eyebrow": "Location longue durée (LLD)",
-  "h1": "Location longue durée (LLD) de véhicules à Bamako",
-  "title": "Location longue durée (LLD) de véhicules à Bamako — Damba Auto",
-  "desc": "Location longue durée (LLD) de véhicules à Bamako par Damba Auto SARL : berlines, SUV 4x4, pick-up et utilitaires pour vos équipes, vos projets et vos sites — avec ou sans chauffeur, entretien et suivi inclus.",
-  "service": "Location longue durée (LLD)",
-  "wa": "Bonjour Damba Auto, je souhaite une location longue durée (LLD) de véhicule(s). Pouvez-vous me donner vos conditions ?",
-  "lead": "Vous voulez équiper vos équipes et vos projets sur la durée ? Damba Auto SARL propose la <strong>location longue durée (LLD)</strong> de berlines, SUV 4x4, pick-up et utilitaires — <strong>avec ou sans chauffeur</strong>, entretien et suivi inclus, pour un budget maîtrisé.",
-  "sections": [
-    ("Nos formules de location longue durée",
-     "<ul><li><strong>Véhicule de fonction</strong> — pour un cadre, un dirigeant ou un expatrié.</li>"
-     "<li><strong>Pool / flotte d'entreprise</strong> — plusieurs véhicules pour vos équipes.</li>"
-     "<li><strong>Projets et sites</strong> — mines, usines, ONG et chantiers, sur la durée du projet.</li>"
-     "<li><strong>Véhicule avec chauffeur</strong> — si vous le souhaitez.</li></ul>"
-     "<p>Berlines, SUV et 4x4, pick-up et utilitaires : nous adaptons la formule à votre usage et à votre durée.</p>"),
-    ("Ce qui est inclus",
-     "<ul><li>Entretien et suivi mécanique pendant toute la location.</li>"
-     "<li>Un <strong>seul interlocuteur</strong> et un contrat clair.</li>"
-     "<li>Devis écrit, facture et documents administratifs pour les entreprises, ONG et institutions.</li></ul>"),
-    ("Comment démarrer",
-     "<ol><li>Écrivez-nous par e-mail à <strong>dambaautosarl@gmail.com</strong>, ou appelez le commercial au <strong>76 74 34 73</strong>.</li>"
-     "<li>Indiquez le <strong>nombre de véhicules</strong>, l'<strong>usage</strong> et la <strong>durée</strong> souhaitée.</li>"
-     "<li>Nous vous envoyons une <strong>proposition et un devis écrits</strong>.</li></ol>"
-     "<p class=\"svc-note\">Durée, kilométrage et conditions précisés dans le devis, selon le véhicule et l'usage.</p>"),
-  ],
-  "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
-            ("import-vehicules-mali", "Import et dédouanement"),
+  "links": [("import-vehicules-mali", "Import et dédouanement"),
             ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
  },
  {
@@ -117,7 +85,6 @@ SERVICES = [
      "Contactez-nous avec le modèle souhaité et nous revenons vers vous avec une proposition.</p>"),
   ],
   "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
-            ("location-vehicules-bamako", "Location longue durée (LLD) à Bamako"),
             ("pieces-detachees-entretien-bamako", "Pièces et entretien")],
  },
  {
@@ -142,7 +109,6 @@ SERVICES = [
      "C'est aussi pour cela que nos clients reviennent : on ne vend pas un véhicule, on accompagne un client.</p>"),
   ],
   "links": [("vente-vehicules-bamako", "Vente de véhicules à Bamako"),
-            ("location-vehicules-bamako", "Location longue durée (LLD) à Bamako"),
             ("import-vehicules-mali", "Import et dédouanement")],
  },
 ]
@@ -192,7 +158,7 @@ TPL = """<!doctype html>
   <nav class="svc-links">{{LINKS}}</nav>
 </main>
 <footer class="vh-foot wrap">
-  <p>Damba Auto SARL — Vente, location longue durée (LLD) et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
+  <p>Damba Auto SARL — Vente, import et pièces de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
 </footer>
 </body>
 </html>

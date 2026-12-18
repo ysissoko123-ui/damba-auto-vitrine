@@ -1,18 +1,18 @@
 # Damba Auto SARL — site vitrine
 
-Site vitrine premium de **Damba Auto SARL** (Bamako, Mali) : vente, location,
-import et entretien de véhicules. Statique (GitHub Pages) + catalogue piloté
+Site vitrine premium de **Damba Auto SARL** (Bamako, Mali) : vente,
+import, pièces et entretien de véhicules. Statique (GitHub Pages) + catalogue piloté
 par **Supabase** pour une publication depuis un back-office, sans fichiers à
 manipuler.
 
 ## Ce que contient le site
 
 - Hero plein écran avec la photo du showroom, titre et recherche rapide.
-- Bandeau des 4 activités (vente, location, import/dédouanement, pièces & entretien).
+- Bandeau des activités (vente, import/dédouanement, pièces & entretien).
 - **Notre sélection** : grille de véhicules filtrable (marque, catégorie, énergie).
   **Aucun prix affiché** : chaque carte propose « Appeler le commercial » et WhatsApp.
 - Chaque véhicule peut avoir **jusqu'à 10 photos** (galerie plein écran au clic).
-- **Import sur commande**, **Location**, **Showroom**, **services**, **contact**.
+- **Import sur commande**, **Showroom**, **services**, **contact**.
 - Bouton WhatsApp flottant et formulaire de contact qui ouvre WhatsApp.
 
 ## Back-office (publier soi-même)
@@ -28,7 +28,7 @@ manipuler.
 ```
 index.html              page unique du site
 styles.css              design system (noir profond, rouge et or de l'enseigne)
-app.js                  filtres, cartes, galerie photos, location, révélations
+app.js                  filtres, cartes, galerie photos, révélations
 config.js               URL + clé publique (anon) Supabase  ← à remplir
 admin.html/.css/.js     back-office
 supabase/schema.sql     création de la base + stockage + catalogue de départ

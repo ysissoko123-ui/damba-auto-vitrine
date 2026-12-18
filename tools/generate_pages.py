@@ -113,7 +113,7 @@ TEMPLATE = """<!doctype html>
   </div>
 </main>
 <footer class="vh-foot wrap">
-  <p>Damba Auto SARL — Vente, location longue durée (LLD) et import de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
+  <p>Damba Auto SARL — Vente, import et pièces de véhicules à Bamako, Mali. « Votre mobilité, notre priorité ! »</p>
 </footer>
 <script src="../vehicule.js"></script>
 </body>
@@ -183,7 +183,7 @@ def main():
         with open(os.path.join(vdir, slug + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(html)
         urls.append(("%s/v/%s" % (SITE, slug), "0.8"))
-    for slug in ("vente-vehicules-bamako", "location-vehicules-bamako",
+    for slug in ("vente-vehicules-bamako",
                  "import-vehicules-mali", "pieces-detachees-entretien-bamako"):
         urls.append(("%s/services/%s" % (SITE, slug), "0.7"))
     today = datetime.date.today().isoformat()
