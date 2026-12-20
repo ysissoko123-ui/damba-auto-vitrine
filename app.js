@@ -328,18 +328,52 @@
       return "Bonjour Damba Auto,\nNom : " + d.nom + "\nTelephone : " + d.tel +
         (d.email ? "\nEmail : " + d.email : "") + "\nBesoin : " + d.besoin;
     }
+    function mailtoDevis() {
+      var d = formData();
+      return "mailto:" + (C.email || "dambaautosarl@gmail.com") +
+        "?subject=" + encodeURIComponent("Demande de devis \u2014 Damba Auto") +
+        "&body=" + encodeURIComponent(corpsMessage(d));
+    }
+    function setHint(txt, etat) {
+      var h = $("#form-hint");
+      if (!h) return;
+      h.textContent = txt;
+      h.className = "hint" + (etat ? " " + etat : "");
+    }
     if (form) form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      window.open(waLink(C.leger.wa, corpsMessage(formData())), "_blank", "noopener");
-    });
-    var mailBtn = $("#contact-email");
-    if (mailBtn) mailBtn.addEventListener("click", function () {
       var d = formData();
-      if (!d.nom && !d.besoin) { alert("Indiquez au moins votre nom et votre besoin."); return; }
-      var sujet = "Commande / devis / partenariat \u2014 Damba Auto";
-      var url = "mailto:" + (C.email || "dambaautosarl@gmail.com") +
-        "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corpsMessage(d));
-      window.location.href = url;
+      if (!d.nom || !d.besoin) { alert("Indiquez au moins votre nom et votre besoin."); return; }
+      var key = (window.DAMBA_WEB3FORMS_KEY || "").trim();
+      if (!key) { window.location.href = mailtoDevis(); return; }
+      var btn = form.querySelector('button[type="submit"]');
+      var libelle = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Envoi en cours\u2026"; }
+      setHint("Envoi en cours\u2026", "");
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: key,
+          subject: "Nouvelle demande de devis \u2014 Damba Auto",
+          from_name: "Site Damba Auto (dambaauto.com)",
+          name: d.nom,
+          email: d.email,
+          telephone: d.tel,
+          message: d.besoin
+        })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.success) {
+          form.reset();
+          setHint("Merci ! Votre demande est bien envoy\u00e9e \u00e0 Damba Auto. Le bureau vous r\u00e9pond par e-mail.", "ok");
+        } else {
+          setHint("L'envoi a \u00e9chou\u00e9. \u00c9crivez-nous \u00e0 " + (C.email || "dambaautosarl@gmail.com") + ".", "err");
+        }
+      }).catch(function () {
+        setHint("L'envoi a \u00e9chou\u00e9. \u00c9crivez-nous \u00e0 " + (C.email || "dambaautosarl@gmail.com") + ".", "err");
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = libelle; }
+      });
     });
 
     var y = $("#year"); if (y) y.textContent = new Date().getFullYear();

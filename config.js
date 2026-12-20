@@ -24,6 +24,12 @@ window.DAMBA_CONTACTS = {
   pieces: { tel: "+22376004601", wa: "22366004601", label: "66 00 46 01 / 76 00 46 01", libelle: "Pieces detachees" }
 };
 
+/* Cle PUBLIQUE Web3Forms (formulaire de devis -> e-mail dambaautosarl@gmail.com).
+   Cette cle n'est PAS un secret : elle sert d'alias vers la boite e-mail.
+   Laisser vide tant qu'elle n'est pas obtenue : le formulaire bascule alors
+   automatiquement sur un lien e-mail (mailto). */
+window.DAMBA_WEB3FORMS_KEY = "";
+
 window.DAMBA_SUPABASE = {
   url: "https://yavmrthktlizhjzhudxb.supabase.co",
   anonKey: "sb_publishable_eq_kJ0UyzgYDZ_UCjIfQlA_u9aNZ5dL",

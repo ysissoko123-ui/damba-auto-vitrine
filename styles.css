@@ -286,6 +286,8 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 .form input:focus, .form textarea:focus { border-color: var(--or); }
 .form textarea { min-height: 110px; resize: vertical; }
 .form .hint { color: var(--gris-2); font-size: .78rem; margin: .8rem 0 0; }
+.form .hint.ok { color: #1a7f37; font-weight: 600; }
+.form .hint.err { color: var(--rouge, #c0392b); font-weight: 600; }
 
 /* ---------- footer ---------- */
 .foot { background: var(--noir); border-top: 1px solid var(--bord); padding: 3.4rem 0 2rem; }
