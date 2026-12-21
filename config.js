@@ -35,3 +35,14 @@ window.DAMBA_SUPABASE = {
   anonKey: "sb_publishable_eq_kJ0UyzgYDZ_UCjIfQlA_u9aNZ5dL",
   bucket: "vehicules"
 };
+
+/* Bandeau publicitaire défilant : modifie librement cette liste.
+   Chaque ligne = un message. Ajoute { text, href } pour un lien. */
+window.DAMBA_TICKER = [
+  "Véhicules neufs & d'occasion — prix rendu Bamako",
+  "Import & dédouanement sur commande — Asie, Europe",
+  "Pièces détachées d'origine & SAV — garages partenaires à Bamako",
+  "Location avec chauffeur & longue durée pour les organisations",
+  { text: "Entreprises, ONG, mines : devis écrit & facture — nous écrire", href: "mailto:dambaautosarl@gmail.com?subject=Demande%20de%20devis%20%E2%80%94%20Damba%20Auto" },
+  "Parc Damba Auto — Daoudabougou, Avenue OUA (face Shell), Bamako"
+];

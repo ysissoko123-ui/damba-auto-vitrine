@@ -385,3 +385,18 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 .head-actions .tel.mail { color: var(--or); }
 .sec-head .ctas { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
 .form .btn.full + .btn.full { margin-top: .6rem; }
+
+
+/* ============ bandeau publicitaire défilant (en-tête) ============ */
+.ticker{position:relative;width:100%;background:linear-gradient(90deg,#9e1119,#d81e27);color:#fff;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.18);font-size:.82rem}
+.ticker .tk-in{display:flex;align-items:center;height:36px;white-space:nowrap;overflow:hidden}
+.ticker .tk-label{flex:0 0 auto;background:#0a0b0e;color:#f6c740;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.66rem;padding:0 .9rem;height:100%;display:flex;align-items:center}
+.ticker .tk-view{position:relative;flex:1 1 auto;overflow:hidden;height:100%}
+.ticker .tk-track{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:2.6rem;padding-left:1.2rem;will-change:transform;animation:tk-scroll var(--tk-dur,30s) linear infinite}
+.ticker .tk-track:hover{animation-play-state:paused}
+.ticker .tk-item{display:inline-flex;align-items:center;gap:.55rem;color:#fff;text-decoration:none}
+.ticker a.tk-item:hover{text-decoration:underline}
+.ticker .tk-item::before{content:"";width:6px;height:6px;border-radius:50%;background:#f6c740;flex:0 0 auto}
+@keyframes tk-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker .tk-track{animation:none;position:static;transform:none}.ticker .tk-view{overflow-x:auto}}
+@media (max-width:640px){.ticker .tk-label{padding:0 .55rem;letter-spacing:.06em}.ticker{font-size:.78rem}}
