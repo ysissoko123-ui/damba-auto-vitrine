@@ -141,6 +141,10 @@
       rows.forEach(function (d) {
         var wrap = el("div", "ap-row");
         wrap.appendChild(el("span", "a", (d.ref || "") + " · " + clientLabel(d.user_id) + " · " + (d.besoin || "").slice(0, 40)));
+        var lnk = document.createElement("a");
+        lnk.className = "btn ghost sm"; lnk.textContent = "Devis"; lnk.target = "_blank"; lnk.rel = "noopener";
+        lnk.href = "devis.html?ref=" + encodeURIComponent(d.ref || "") + "&client=" + encodeURIComponent(clientLabel(d.user_id)) + "&categorie=" + encodeURIComponent(d.categorie || "") + "&besoin=" + encodeURIComponent(d.besoin || "");
+        wrap.appendChild(lnk);
         var sel = document.createElement("select");
         sel.style.cssText = "background:#161a22;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:.3rem;color:#f5f3ee";
         STAT.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s.replace("_", " "); if (s === d.statut) o.selected = true; sel.appendChild(o); });
