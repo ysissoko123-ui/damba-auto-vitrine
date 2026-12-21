@@ -1,16 +1,12 @@
-# Fichiers du depot qui NE doivent PAS etre publies sur le site.
+# Fichiers à NE PAS déployer comme assets du site (Wrangler les exclut).
+node_modules
 .git
 .github
-.vercel
-.vercelignore
-.gitignore
-.assetsignore
-.wrangler
-wrangler.jsonc
 tools
 supabase
-src
-make_images.py
-README.md
 *.md
 *.py
+package.json
+package-lock.json
+wrangler.jsonc
+.assetsignore
