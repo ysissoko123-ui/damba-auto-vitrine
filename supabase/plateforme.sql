@@ -107,6 +107,28 @@ create policy "notifications_client_update" on public.notifications
 --    La lecture publique existante (true) couvre déjà vehicules en SELECT.
 --    Ici, on ne change rien : la lecture publique reste, sans prix de toute façon.
 
+-- 6) CLIENTS : registre léger -----------------------------------------
+-- L'admin crée l'entrée APRÈS avoir créé le compte dans Authentication → Users.
+-- (On ne peut pas lister les comptes Auth sans la clé service_role.)
+create table if not exists public.clients (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  nom text,
+  email text,
+  type text not null default 'particulier'   -- particulier | pro
+);
+alter table public.clients enable row level security;
+
+drop policy if exists "clients_self_read" on public.clients;
+create policy "clients_self_read" on public.clients
+  for select to authenticated
+  using (user_id = auth.uid() or public.est_admin());
+
+drop policy if exists "clients_admin_write" on public.clients;
+create policy "clients_admin_write" on public.clients
+  for all to authenticated
+  using (public.est_admin()) with check (public.est_admin());
+
 -- ============================================================
 -- APRÈS EXÉCUTION :
 --  a) Créer le compte client : Authentication → Users → Add user (email + mdp).

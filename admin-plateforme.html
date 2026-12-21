@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/redirect.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
+<title>Damba Auto — Espace client (gestion)</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .ap-field { margin: 10px 0; }
+  .ap-field label { display:block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gris-2); margin-bottom:5px; }
+  .ap-field input, .ap-field select, .ap-field textarea {
+    width:100%; background:#161a22; border:1px solid rgba(255,255,255,.1); border-radius:4px;
+    padding:.62rem; color:#f5f3ee; font-family:inherit; font-size:.92rem; outline:none;
+  }
+  .ap-field input:focus, .ap-field select:focus, .ap-field textarea:focus { border-color:#e8aa16; }
+  .ap-row { border-bottom:1px solid rgba(255,255,255,.1); padding:9px 0; display:flex; justify-content:space-between; gap:8px; font-size:.88rem; }
+  .ap-row:last-child { border-bottom:0; }
+  .ap-row .a { color:var(--gris); }
+  .ap-tag { font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border:1px solid rgba(255,255,255,.18); border-radius:99px; color:var(--gris); white-space:nowrap; }
+  .ap-h2 { font-size:1rem; margin:0 0 .5rem; }
+  .ap-empty { color:var(--gris-2); font-size:.88rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topline">
+    <span class="brand"><b>DAMBA AUTO</b> · Espace client — gestion</span>
+    <span class="grow"></span>
+    <a class="lnk" href="admin.html">Catalogue ↗</a>
+    <a class="lnk" href="index.html" target="_blank" rel="noopener">Voir le site ↗</a>
+    <button id="logout" class="btn ghost" hidden>Déconnexion</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="login" class="card">
+    <h1>Connexion administrateur</h1>
+    <p class="muted">Gestion des comptes clients, affectations, documents et demandes.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Se connecter</button>
+      <p id="login-msg" class="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div id="tabs" class="segments" role="tablist" aria-label="Modules">
+      <button class="seg active" type="button" data-tab="clients">Clients</button>
+      <button class="seg" type="button" data-tab="affectations">Affectations</button>
+      <button class="seg" type="button" data-tab="documents">Documents</button>
+      <button class="seg" type="button" data-tab="demandes">Demandes</button>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="panel on" data-panel="clients">
+      <form id="cli-form" class="card">
+        <h2 class="ap-h2">Ajouter un client</h2>
+        <p class="muted" style="font-size:.82rem">Crée d'abord le compte dans Supabase → Authentication → Users, puis colle son user_id ici.</p>
+        <div class="ap-field"><label>user_id (uuid)</label><input name="user_id" required placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div class="ap-field"><label>Nom</label><input name="nom"></div>
+        <div class="ap-field"><label>Email</label><input name="email" type="email"></div>
+        <div class="ap-field"><label>Type</label><select name="type"><option value="particulier">Particulier</option><option value="pro">Professionnel</option></select></div>
+        <button class="btn primary" type="submit">Enregistrer le client</button>
+        <p class="msg" id="cli-msg" role="alert"></p>
+      </form>
+      <div class="card"><h2 class="ap-h2">Clients</h2><div id="cli-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+    <!-- AFFECTATIONS -->
+    <div class="panel" data-panel="affectations">
+      <form id="aff-form" class="card">
+        <h2 class="ap-h2">Affecter un véhicule à un client</h2>
+        <div class="ap-field"><label>Client</label><select name="user_id" id="aff-client" required></select></div>
+        <div class="ap-field"><label>Véhicule</label><select name="vehicule_id" id="aff-veh" required></select></div>
+        <div class="ap-field"><label>Date d'affectation</label><input name="date_affectation" type="date"></div>
+        <button class="btn primary" type="submit">Affecter</button>
+        <p class="msg" id="aff-msg" role="alert"></p>
+      </form>
+      <div class="card"><h2 class="ap-h2">Affectations</h2><div id="aff-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="panel" data-panel="documents">
+      <form id="doc-form" class="card">
+        <h2 class="ap-h2">Ajouter un document</h2>
+        <div class="ap-field"><label>Client</label><select name="user_id" id="doc-client" required></select></div>
+        <div class="ap-field"><label>Véhicule (facultatif)</label><select name="vehicule_id" id="doc-veh"><option value="">— aucun —</option></select></div>
+        <div class="ap-field"><label>Type</label><input name="type" required placeholder="Carte grise, Douane, Facture…"></div>
+        <div class="ap-field"><label>Statut</label><select name="statut"><option value="en_preparation">En préparation</option><option value="disponible">Disponible</option><option value="en_attente">En attente</option></select></div>
+        <button class="btn primary" type="submit">Enregistrer</button>
+        <p class="msg" id="doc-msg" role="alert"></p>
+      </form>
+      <div class="card"><h2 class="ap-h2">Documents</h2><div id="doc-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+    <!-- DEMANDES -->
+    <div class="panel" data-panel="demandes">
+      <div class="card"><h2 class="ap-h2">Demandes de devis</h2><div id="dem-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="admin-plateforme.js"></script>
+</body>
+</html>
