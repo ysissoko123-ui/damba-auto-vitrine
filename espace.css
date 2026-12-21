@@ -18,3 +18,12 @@
   .pill { font-size:.68rem; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border:1px solid var(--bord-fort); border-radius:99px; color:var(--gris); white-space:nowrap; }
   .pill.ok { border-color: var(--or); color: var(--or); }
   .empty { color: var(--gris-2); font-size:.88rem; }
+
+/* utilitaires (remplacent les styles inline, compatibles CSP) */
+.brand-sub{color:var(--gris-2);font-family:var(--sans);font-size:.8rem}
+.top-actions{display:flex;gap:10px;align-items:center}
+.who{font-size:.8rem}
+.w100{width:100%}
+.mt16{margin-top:16px}
+.mt14{margin-top:14px}
+.mb22{margin-bottom:22px}

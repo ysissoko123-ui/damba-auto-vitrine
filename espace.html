@@ -16,9 +16,9 @@
 
 <header class="espace-top">
   <div class="wrap in">
-    <a class="brand" href="index.html">DAMBA AUTO <span style="color:var(--gris-2);font-family:var(--sans);font-size:.8rem">· Espace client</span></a>
-    <div style="display:flex;gap:10px;align-items:center">
-      <span id="who" class="muted small" style="font-size:.8rem"></span>
+    <a class="brand" href="index.html">DAMBA AUTO <span class="brand-sub">· Espace client</span></a>
+    <div class="top-actions">
+      <span id="who" class="muted small who"></span>
       <a href="index.html" class="btn btn-ghost btn-sm">Retour au site</a>
       <button id="logout" class="btn btn-ghost btn-sm" type="button" hidden>Quitter</button>
     </div>
@@ -36,7 +36,7 @@
       <input id="email" name="email" type="email" autocomplete="email" required>
       <label for="password">Mot de passe</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
-      <button class="btn btn-or" type="submit" style="width:100%;margin-top:16px">Se connecter</button>
+      <button class="btn btn-or w100 mt16" type="submit">Se connecter</button>
       <p class="msg" id="login-msg"></p>
     </form>
   </section>
@@ -44,7 +44,7 @@
   <!-- Application -->
   <section id="app" hidden>
     <h1>Bonjour</h1>
-    <p class="muted" style="margin-bottom:22px">Vos véhicules, documents et demandes, en un seul endroit.</p>
+    <p class="muted mb22">Vos véhicules, documents et demandes, en un seul endroit.</p>
 
     <div class="card">
       <h2>Mes véhicules</h2>
@@ -67,10 +67,10 @@
         </select>
         <label for="d-besoin">Votre besoin</label>
         <textarea id="d-besoin" name="besoin" rows="3" required placeholder="Ex. 2 × pick-up 4x4 diesel, budget, usage…"></textarea>
-        <button class="btn btn-or" type="submit" style="width:100%;margin-top:14px">Envoyer la demande</button>
+        <button class="btn btn-or w100 mt14" type="submit">Envoyer la demande</button>
         <p class="msg" id="dem-msg"></p>
       </form>
-      <div id="dems" style="margin-top:14px"></div>
+      <div id="dems" class="mt14"></div>
     </div>
   </section>
 
