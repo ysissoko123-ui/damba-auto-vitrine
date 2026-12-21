@@ -1,0 +1,23 @@
+name: CF diagnostic (lecture seule)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  who:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier token + zone + comptes (lecture seule)
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          echo "===== token verify ====="
+          curl -s -H "Authorization: Bearer $TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | head -c 500; echo
+          echo "===== comptes du token ====="
+          curl -s -H "Authorization: Bearer $TOKEN" https://api.cloudflare.com/client/v4/accounts | head -c 800; echo
+          echo "===== zone dambaauto.com (id + account) ====="
+          curl -s -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/zones?name=dambaauto.com" | head -c 1200; echo
+          echo "===== workers du compte (noms) ====="
+          ACC=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.cloudflare.com/client/v4/accounts | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -1)
+          echo "account id detecte: $ACC"
+          curl -s -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts" | head -c 800; echo
