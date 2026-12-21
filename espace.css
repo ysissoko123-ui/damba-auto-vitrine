@@ -27,3 +27,7 @@
 .mt16{margin-top:16px}
 .mt14{margin-top:14px}
 .mb22{margin-bottom:22px}
+
+/* Icône officielle dans l'en-tête de l'espace client */
+.espace-top .brand{display:inline-flex;align-items:center;gap:9px}
+.espace-top .brand img{height:24px;width:24px;object-fit:contain;border-radius:6px;flex:0 0 auto}

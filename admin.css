@@ -67,3 +67,7 @@ textarea{resize:vertical}
   border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
 .segments .seg.active{background:var(--or);color:#111;border-color:var(--or)}
 .segments .seg[disabled]{opacity:.45;cursor:not-allowed}
+
+/* Icône officielle dans l'en-tête des back-offices */
+.topline .brand{display:inline-flex;align-items:center;gap:9px}
+.topline .brand img{height:26px;width:26px;object-fit:contain;border-radius:6px;flex:0 0 auto}
