@@ -44,5 +44,5 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: 3eed92804186a414a57ee5b9297b561a
+          accountId: 7d682bd45de67e4ff24e2e571b523200
           command: deploy
