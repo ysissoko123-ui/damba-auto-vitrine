@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client — Damba Auto SARL</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .espace-top { border-bottom: 1px solid var(--bord); }
+  .espace-top .in { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; }
+  .espace-top .brand { font-family: var(--serif); font-size:1rem; letter-spacing:.4px; }
+  .espace-main { padding: 30px 0 80px; }
+  .espace-main h1 { font-size:1.6rem; }
+  .espace-main h2 { font-size:1.1rem; margin-bottom:.6rem; }
+  .espace-main label { display:block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gris-2); margin:12px 0 5px; }
+  .espace-main input, .espace-main select, .espace-main textarea {
+    width:100%; background:var(--noir-3); border:1px solid var(--bord); border-radius:var(--r);
+    padding:.7rem; color:var(--blanc); font-family:var(--sans); font-size:.95rem; outline:none;
+  }
+  .espace-main input:focus, .espace-main select:focus, .espace-main textarea:focus { border-color: var(--or); }
+  #login { max-width: 430px; margin: 40px auto; }
+  .kv { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--bord); padding:9px 0; font-size:.9rem; }
+  .kv:last-child { border-bottom:0; }
+  .kv .a { color: var(--gris); }
+  .pill { font-size:.68rem; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border:1px solid var(--bord-fort); border-radius:99px; color:var(--gris); white-space:nowrap; }
+  .pill.ok { border-color: var(--or); color: var(--or); }
+  .empty { color: var(--gris-2); font-size:.88rem; }
+</style>
+</head>
+<body>
+
+<header class="espace-top">
+  <div class="wrap in">
+    <a class="brand" href="index.html">DAMBA AUTO <span style="color:var(--gris-2);font-family:var(--sans);font-size:.8rem">· Espace client</span></a>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="who" class="muted small" style="font-size:.8rem"></span>
+      <a href="index.html" class="btn btn-ghost btn-sm">Retour au site</a>
+      <button id="logout" class="btn btn-ghost btn-sm" type="button" hidden>Quitter</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap espace-main">
+
+  <!-- Connexion -->
+  <section id="login">
+    <h1>Mon espace</h1>
+    <p class="muted">Compte créé par Damba Auto après vérification. Pas d'inscription libre.</p>
+    <form id="login-form" class="card">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-or" type="submit" style="width:100%;margin-top:16px">Se connecter</button>
+      <p class="msg" id="login-msg"></p>
+    </form>
+  </section>
+
+  <!-- Application -->
+  <section id="app" hidden>
+    <h1>Bonjour</h1>
+    <p class="muted" style="margin-bottom:22px">Vos véhicules, documents et demandes, en un seul endroit.</p>
+
+    <div class="card">
+      <h2>Mes véhicules</h2>
+      <div id="veh"><p class="empty">Chargement…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Mes documents</h2>
+      <div id="docs"><p class="empty">Chargement…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Mes demandes de devis</h2>
+      <form id="dem-form">
+        <label for="d-cat">Catégorie</label>
+        <select id="d-cat" name="categorie">
+          <option value="vehicule_leger">Véhicule léger</option>
+          <option value="poids_lourd">Poids lourd / engin</option>
+          <option value="pieces">Pièces détachées</option>
+        </select>
+        <label for="d-besoin">Votre besoin</label>
+        <textarea id="d-besoin" name="besoin" rows="3" required placeholder="Ex. 2 × pick-up 4x4 diesel, budget, usage…"></textarea>
+        <button class="btn btn-or" type="submit" style="width:100%;margin-top:14px">Envoyer la demande</button>
+        <p class="msg" id="dem-msg"></p>
+      </form>
+      <div id="dems" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="espace.js"></script>
+</body>
+</html>
