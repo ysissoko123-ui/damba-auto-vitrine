@@ -12,7 +12,7 @@
    ============================================================ */
 "use strict";
 
-var VERSION = "v14";
+var VERSION = "v15";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
@@ -29,10 +29,10 @@ var SHELL_FILES = [
   "./ticker.js",
   "./vehicule.js",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
+  "./icons/app-icon-192.png",
+  "./icons/app-icon-512.png",
+  "./icons/app-icon-maskable-512.png",
+  "./icons/apple-touch-icon-180.png",
   "./icons/favicon.svg"
 ];
 

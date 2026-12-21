@@ -388,7 +388,7 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 
 
 /* ============ bandeau publicitaire défilant (en-tête) ============ */
-.ticker{position:relative;width:100%;background:linear-gradient(90deg,#9e1119,#d81e27);color:#fff;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.18);font-size:.82rem}
+.ticker{position:sticky;top:0;z-index:120;width:100%;background:linear-gradient(90deg,#9e1119,#d81e27);color:#fff;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.18);font-size:.82rem}
 .ticker .tk-in{display:flex;align-items:center;height:36px;white-space:nowrap;overflow:hidden}
 .ticker .tk-label{flex:0 0 auto;background:#0a0b0e;color:#f6c740;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.66rem;padding:0 .9rem;height:100%;display:flex;align-items:center}
 .ticker .tk-view{position:relative;flex:1 1 auto;overflow:hidden;height:100%}
@@ -400,3 +400,6 @@ section.block.alt { background: var(--noir-2); border-block: 1px solid var(--bor
 @keyframes tk-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ticker .tk-track{animation:none;position:static;transform:none}.ticker .tk-view{overflow-x:auto}}
 @media (max-width:640px){.ticker .tk-label{padding:0 .55rem;letter-spacing:.06em}.ticker{font-size:.78rem}}
+
+/* bandeau collé en haut : le header sticky se place juste dessous (pages avec bandeau uniquement) */
+.ticker + .topbar{top:36px}
