@@ -143,7 +143,7 @@
         wrap.appendChild(el("span", "a", (d.ref || "") + " · " + clientLabel(d.user_id) + " · " + (d.besoin || "").slice(0, 40)));
         var lnk = document.createElement("a");
         lnk.className = "btn ghost sm"; lnk.textContent = "Devis"; lnk.target = "_blank"; lnk.rel = "noopener";
-        lnk.href = "devis.html?ref=" + encodeURIComponent(d.ref || "") + "&client=" + encodeURIComponent(clientLabel(d.user_id)) + "&categorie=" + encodeURIComponent(d.categorie || "") + "&besoin=" + encodeURIComponent(d.besoin || "");
+        lnk.href = "devis?ref=" + encodeURIComponent(d.ref || "") + "&client=" + encodeURIComponent(clientLabel(d.user_id)) + "&categorie=" + encodeURIComponent(d.categorie || "") + "&besoin=" + encodeURIComponent(d.besoin || "");
         wrap.appendChild(lnk);
         var sel = document.createElement("select");
         sel.className = "ap-sel";
