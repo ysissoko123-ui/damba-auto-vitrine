@@ -12,7 +12,7 @@
    ============================================================ */
 "use strict";
 
-var VERSION = "v17";
+var VERSION = "v18";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
@@ -26,7 +26,7 @@ var SHELL_FILES = [
   "./config.js",
   "./data/vehicules.js",
   "./app.js",
-  "./ticker.js",
+  "./billboard.js",
   "./vehicule.js",
   "./manifest.webmanifest",
   "./icons/app-icon-192-v2.png",
@@ -42,10 +42,10 @@ var OFFLINE_HTML =
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
   '<meta name="theme-color" content="#0a0b0e">' +
   '<title>Hors ligne - Damba Auto SARL</title>' +
-  "<style>body{margin:0;background:#0a0b0e;color:#f2f2f2;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;" +
+  "<style>body{margin:0;background:#0a0b0e;color:#f2f2f2;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;" +
   "display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center}" +
   "h1{font-size:20px;margin:0 0 8px}p{margin:0 0 20px;color:#a9a9a9}" +
-  "a{display:inline-block;background:#c05621;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600}</style>" +
+  "a{display:inline-block;background:#e8aa16;color:#14100a;text-decoration:none;padding:12px 18px;border-radius:14px;font-weight:600}</style>" +
   '</head><body><div><h1>Pas de connexion</h1>' +
   "<p>Cette page n'a pas encore ete enregistree. Damba Auto reste joignable.</p>" +
   '<a href="tel:+22320230810">Appeler 20 23 08 10</a></div></body></html>';

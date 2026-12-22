@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <script src="/redirect.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a0b0e">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0e" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>Damba Auto — Espace client (gestion)</title>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180-v2.png">
+<link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="admin-plateforme.css">
 
@@ -32,7 +34,7 @@
 
   <section id="login" class="card">
     <h1>Connexion administrateur</h1>
-    <p class="muted">Gestion des comptes clients, affectations, documents et demandes.</p>
+    <p class="muted">Comptes clients, affectations, documents, demandes, panneau publicitaire et réservations.</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -49,6 +51,8 @@
       <button class="seg" type="button" data-tab="affectations">Affectations</button>
       <button class="seg" type="button" data-tab="documents">Documents</button>
       <button class="seg" type="button" data-tab="demandes">Demandes</button>
+      <button class="seg" type="button" data-tab="bannieres">Bannières</button>
+      <button class="seg" type="button" data-tab="reservations">Réservations</button>
     </div>
 
     <!-- CLIENTS -->
@@ -86,6 +90,7 @@
         <div class="ap-field"><label>Client</label><select name="user_id" id="doc-client" required></select></div>
         <div class="ap-field"><label>Véhicule (facultatif)</label><select name="vehicule_id" id="doc-veh"><option value="">— aucun —</option></select></div>
         <div class="ap-field"><label>Type</label><input name="type" required placeholder="Carte grise, Douane, Facture…"></div>
+        <div class="ap-field"><label>Lien du fichier (facultatif)</label><input name="url" placeholder="https://…"></div>
         <div class="ap-field"><label>Statut</label><select name="statut"><option value="en_preparation">En préparation</option><option value="disponible">Disponible</option><option value="en_attente">En attente</option></select></div>
         <button class="btn primary" type="submit">Enregistrer</button>
         <p class="msg" id="doc-msg" role="alert"></p>
@@ -96,6 +101,30 @@
     <!-- DEMANDES -->
     <div class="panel" data-panel="demandes">
       <div class="card"><h2 class="ap-h2">Demandes de devis</h2><div id="dem-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+    <!-- BANNIÈRES (panneau publicitaire de l'accueil) -->
+    <div class="panel" data-panel="bannieres">
+      <form id="ban-form" class="card">
+        <h2 class="ap-h2">Nouvelle annonce</h2>
+        <p class="muted hint-sm">Elle s'affiche dans le panneau défilant de l'accueil, dès l'ouverture du site.</p>
+        <div class="ap-field"><label>Étiquette (facultatif)</label><input name="tag" placeholder="Import sur commande"></div>
+        <div class="ap-field"><label>Titre (court)</label><input name="titre" placeholder="Votre véhicule importé, prêt à rouler."></div>
+        <div class="ap-field"><label>Texte (une phrase)</label><input name="texte" placeholder="Asie · Europe — jusqu'à la carte grise et la plaque."></div>
+        <div class="ap-field"><label>Image (fichier)</label><input id="ban-file" type="file" accept="image/*"></div>
+        <div class="ap-field"><label>… ou adresse d'une image déjà en ligne</label><input name="image_url" placeholder="https://…"></div>
+        <div class="ap-field"><label>Lien du bouton</label><input name="lien" placeholder="#vehicules ou https://…"></div>
+        <div class="ap-field"><label>Ordre d'affichage (0 = premier)</label><input name="ordre" type="number" min="0" value="0"></div>
+        <div class="ap-field"><label class="ap-check"><input name="actif" type="checkbox" checked> Afficher sur le site</label></div>
+        <button class="btn primary" type="submit">Publier l'annonce</button>
+        <p class="msg" id="ban-msg" role="alert"></p>
+      </form>
+      <div class="card"><h2 class="ap-h2">Annonces en ligne</h2><div id="ban-list"><p class="ap-empty">Chargement…</p></div></div>
+    </div>
+
+    <!-- RÉSERVATIONS -->
+    <div class="panel" data-panel="reservations">
+      <div class="card"><h2 class="ap-h2">Réservations clients</h2><div id="res-list"><p class="ap-empty">Chargement…</p></div></div>
     </div>
 
   </section>

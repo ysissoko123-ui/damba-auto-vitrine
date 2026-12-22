@@ -50,7 +50,7 @@
       if (r.status === 401 || r.status === 403) { logout(); throw new Error("Session expirée, reconnecte-toi."); }
       if (!r.ok) return r.text().then(function (t) {
         var m = t || ("Erreur " + r.status);
-        if (r.status === 404 || /does not exist|relation .*/i.test(m)) m = "Table manquante : exécute supabase/plateforme.sql dans Supabase.";
+        if (r.status === 404 || /does not exist|relation .* not|Could not find the table/i.test(m)) m = "Table manquante : exécute supabase/plateforme.sql puis supabase/bannieres.sql dans Supabase.";
         throw new Error(m);
       });
       return r.status === 204 ? null : readJSON(r);
@@ -146,7 +146,7 @@
         lnk.href = "devis.html?ref=" + encodeURIComponent(d.ref || "") + "&client=" + encodeURIComponent(clientLabel(d.user_id)) + "&categorie=" + encodeURIComponent(d.categorie || "") + "&besoin=" + encodeURIComponent(d.besoin || "");
         wrap.appendChild(lnk);
         var sel = document.createElement("select");
-        sel.style.cssText = "background:#161a22;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:.3rem;color:#f5f3ee";
+        sel.className = "ap-sel";
         STAT.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s.replace("_", " "); if (s === d.statut) o.selected = true; sel.appendChild(o); });
         sel.addEventListener("change", function () {
           rest("/rest/v1/demandes?id=eq." + d.id, { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ statut: sel.value }) })
@@ -156,9 +156,100 @@
       });
     }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
   }
+  /* ---- panneau publicitaire (bannières) ---- */
+  function uploadImage(file, prefix) {
+    var ext = ((file.name || "").split(".").pop() || "jpg").toLowerCase();
+    if (!/^(jpg|jpeg|png|webp|gif|avif)$/.test(ext)) ext = "jpg";
+    var bucket = SB.bucket || "vehicules";
+    var path = prefix + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    return fetch(SB.url + "/storage/v1/object/" + bucket + "/" + path, {
+      method: "POST",
+      headers: {
+        apikey: SB.anonKey,
+        Authorization: "Bearer " + token,
+        "Content-Type": file.type || "image/jpeg",
+        "x-upsert": "true"
+      },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) throw new Error("Envoi de l'image refusé (HTTP " + r.status + ").");
+      return SB.url + "/storage/v1/object/public/" + bucket + "/" + path;
+    });
+  }
+
+  function loadBannieres() {
+    var box = $("#ban-list"); box.textContent = "";
+    return rest("/rest/v1/bannieres?select=id,tag,titre,texte,image_url,lien,ordre,actif&order=ordre.asc,created_at.desc")
+      .then(function (rows) {
+        if (!rows || !rows.length) { box.appendChild(el("p", "ap-empty", "Aucune annonce. Ajoute-en une ci-dessus.")); return; }
+        rows.forEach(function (b) {
+          var row = el("div", "ban-row" + (b.actif ? "" : " ban-off"));
+          var thumb = el("div", "ban-thumb");
+          if (b.image_url && /^(https?:\/\/|img\/|icons\/)/i.test(b.image_url)) {
+            var im = document.createElement("img");
+            im.src = b.image_url; im.alt = ""; im.loading = "lazy";
+            thumb.appendChild(im);
+          } else {
+            thumb.textContent = "sans image";
+          }
+          row.appendChild(thumb);
+
+          var info = el("div", "ban-info");
+          info.appendChild(el("b", null, b.titre || "(sans titre)"));
+          info.appendChild(el("span", null, (b.tag ? b.tag + " · " : "") + (b.texte || "")));
+          info.appendChild(el("span", null, "ordre " + (b.ordre == null ? 0 : b.ordre) + (b.actif ? " · en ligne" : " · masquée")));
+          row.appendChild(info);
+
+          var acts = el("div", "ban-acts");
+          var t = el("button", "btn ghost sm", b.actif ? "Masquer" : "Afficher"); t.type = "button";
+          t.addEventListener("click", function () {
+            rest("/rest/v1/bannieres?id=eq." + b.id, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+              body: JSON.stringify({ actif: !b.actif })
+            }).then(loadBannieres).catch(function (e) { alert(e.message); });
+          });
+          acts.appendChild(t);
+          var d = el("button", "btn danger sm", "Supprimer"); d.type = "button";
+          d.addEventListener("click", function () {
+            if (!confirm("Supprimer définitivement cette annonce ?")) return;
+            rest("/rest/v1/bannieres?id=eq." + b.id, { method: "DELETE", headers: { Prefer: "return=minimal" } })
+              .then(loadBannieres).catch(function (e) { alert(e.message); });
+          });
+          acts.appendChild(d);
+          row.appendChild(acts);
+          box.appendChild(row);
+        });
+      }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
+  }
+
+  function loadReservations() {
+    var box = $("#res-list"); box.textContent = "";
+    return rest("/rest/v1/reservations?select=id,service,date_souhaite,message,statut,user_id,created_at&order=created_at.desc")
+      .then(function (rows) {
+        if (!rows || !rows.length) { box.appendChild(el("p", "ap-empty", "Aucune réservation.")); return; }
+        var STAT = ["recue", "confirmee", "planifiee", "terminee", "annulee"];
+        rows.forEach(function (r) {
+          var wrap = el("div", "ap-row");
+          wrap.appendChild(el("span", "a", clientLabel(r.user_id) + " · " + (r.service || "") + (r.date_souhaite ? " · " + r.date_souhaite : "")));
+          var sel = document.createElement("select");
+          sel.className = "ap-sel";
+          STAT.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s.replace("_", " "); if (s === r.statut) o.selected = true; sel.appendChild(o); });
+          sel.addEventListener("change", function () {
+            rest("/rest/v1/reservations?id=eq." + r.id, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+              body: JSON.stringify({ statut: sel.value })
+            }).then(function () { r.statut = sel.value; }).catch(function (e) { alert(e.message); });
+          });
+          wrap.appendChild(sel); box.appendChild(wrap);
+        });
+      }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
+  }
+
   function refreshAll() {
     loadClients().then(function () { return loadVehicules(); })
-      .then(function () { loadAffectations(); loadDocuments(); loadDemandes(); });
+      .then(function () { loadAffectations(); loadDocuments(); loadDemandes(); loadBannieres(); loadReservations(); });
   }
   function enterApp() { $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = false; refreshAll(); }
 
@@ -205,6 +296,34 @@
       rest("/rest/v1/documents", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(d) })
         .then(function () { msg($("#doc-msg"), "Document enregistré ✓", "ok"); this.reset(); loadDocuments(); }.bind(this))
         .catch(function (e) { msg($("#doc-msg"), e.message, "err"); });
+    });
+
+    $("#ban-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var form = this;
+      var d = formData(form);
+      var box = form.querySelector('[name="actif"]');
+      d.actif = !!(box && box.checked);
+      d.ordre = parseInt(d.ordre, 10) || 0;
+
+      var fileInput = $("#ban-file");
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      msg($("#ban-msg"), file ? "Envoi de l'image…" : "Enregistrement…");
+
+      var prep = file ? uploadImage(file, "bannieres") : Promise.resolve(null);
+      prep.then(function (url) {
+        if (url) d.image_url = url;
+        if (!d.image_url) delete d.image_url;
+        return rest("/rest/v1/bannieres", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify(d)
+        });
+      }).then(function () {
+        msg($("#ban-msg"), "Annonce publiée ✓ — elle s'affiche sur le site.", "ok");
+        form.reset();
+        loadBannieres();
+      }).catch(function (e) { msg($("#ban-msg"), e.message, "err"); });
     });
 
     if (token && configured()) doRefresh().then(enterApp).catch(function () { clearSession(); });

@@ -1,73 +1,143 @@
+/* ============================================================
+   Damba Auto — Back-office (catalogue + espace client · gestion).
+   S'appuie sur les jetons de styles.css (clair / sombre auto).
+   ============================================================ */
 
 /* L'attribut hidden doit toujours gagner sur les display du thème */
-[hidden]{display:none !important}
-/* Damba Auto — back-office. Charte noir / rouge / or. */
-:root{
-  --noir:#0a0b0e; --pan:#14161b; --bord:#262a33; --blanc:#f2f3f5;
-  --gris:#9aa1ad; --rouge:#d81e27; --or:#e8aa16; --vert:#2fae62;
-  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+[hidden] { display: none !important; }
+
+body { line-height: 1.5; }
+
+/* ---------- en-tête ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--sep-2);
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--noir);color:var(--blanc);font-family:var(--sans);line-height:1.5}
-a{color:var(--or)}
-.wrap{max-width:920px;margin:0 auto;padding:0 18px}
-.grow{flex:1}
-.muted{color:var(--gris)}
-.small{font-size:.82rem}
-.top{position:sticky;top:0;z-index:10;background:rgba(10,11,14,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--bord)}
-.topline{display:flex;align-items:center;gap:10px;height:56px}
-.brand b{letter-spacing:.06em}
-h1{font-size:1.25rem;margin:.2rem 0}
-h2.list-title{font-size:1.05rem;margin:1.4rem 0 .6rem}
-.card{background:var(--pan);border:1px solid var(--bord);border-radius:14px;padding:18px;margin:16px 0}
-label{display:block;font-size:.85rem;color:var(--gris);margin:.7rem 0 .25rem}
-input,select,textarea{width:100%;padding:.6rem .7rem;background:#0f1116;border:1px solid var(--bord);border-radius:9px;color:var(--blanc);font:inherit}
-input[type=checkbox]{width:auto}
-input[type=file]{padding:.4rem;background:transparent}
-textarea{resize:vertical}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.check{margin-top:1.6rem}
-.btn{display:inline-block;padding:.6rem 1rem;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
-.btn.primary{background:var(--rouge);color:#fff}
-.btn.ghost{background:transparent;color:var(--blanc);border-color:var(--bord)}
-.btn.sm{padding:.35rem .6rem;font-size:.82rem;margin:0}
-.btn.danger{background:transparent;color:#ff7b81;border-color:#5a2126}
-.actions{display:flex;gap:10px;align-items:center}
-.actions .btn{margin-top:16px}
-.msg{margin:.6rem 0 0;font-size:.9rem;min-height:1.2em}
-.msg.err{color:#ff7b81}
-.msg.ok{color:var(--vert)}
-.toolbar{display:flex;align-items:center;margin-top:18px}
-.slots{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.slot{position:relative;width:104px;height:78px;border:1px solid var(--bord);border-radius:10px;overflow:hidden;background:#0f1116}
-.slot img{width:100%;height:100%;object-fit:cover;display:block}
-.slot .x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;cursor:pointer;font-size:13px;line-height:1}
-.slot .tag{position:absolute;bottom:3px;left:3px;font-size:.62rem;background:rgba(0,0,0,.72);padding:1px 5px;border-radius:5px}
-.list{display:grid;gap:10px;margin-top:8px}
-.row{display:flex;align-items:center;gap:12px;background:var(--pan);border:1px solid var(--bord);border-radius:12px;padding:10px}
-.row img{width:78px;height:58px;object-fit:cover;border-radius:8px;background:#0f1116}
-.row .info{flex:1;min-width:0}
-.row .info b{display:block}
-.row .info span{color:var(--gris);font-size:.85rem}
-.row .acts{display:flex;gap:8px}
-.pill{display:inline-block;font-size:.72rem;padding:.1rem .5rem;border-radius:999px;border:1px solid var(--bord);color:var(--gris)}
-.pill.vendu{color:#ff9aa0;border-color:#5a2126}
-.pill.reserve{color:#ffd98a;border-color:#5c4a1c}
-#login{max-width:420px;margin:40px auto}
-@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.topline { display: flex; align-items: center; gap: 12px; height: 56px; }
+.topline .brand { display: inline-flex; align-items: center; gap: 9px; font-size: .95rem; }
+.topline .brand img { height: 26px; width: 26px; border-radius: 7px; object-fit: contain; }
+.topline .brand b { letter-spacing: -.01em; }
+.lnk { font-size: .86rem; color: var(--label-2); white-space: nowrap; }
+.lnk:hover { color: var(--or); }
 
-/* Bloc d'information : numero a utiliser selon la categorie choisie */
-.route{margin:4px 0 14px;padding:12px 14px;border:1px solid #2a2f3a;border-radius:10px;
-  background:#12151c;color:#e8e8e8;font-size:14px;line-height:1.5}
-.route:empty{display:none}
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 18px; }
+.grow { flex: 1; }
 
-/* Segments : véhicules / pièces détachées */
-.segments{display:flex;gap:8px;margin:14px 0 6px}
-.segments .seg{flex:1;padding:11px 14px;border:1px solid var(--bord);background:var(--pan);color:var(--gris);
-  border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
-.segments .seg.active{background:var(--or);color:#111;border-color:var(--or)}
-.segments .seg[disabled]{opacity:.45;cursor:not-allowed}
+h1 { font-size: 1.3rem; margin: .2rem 0; }
+h2.list-title { font-size: 1.05rem; margin: 1.4rem 0 .6rem; }
 
-/* Icône officielle dans l'en-tête des back-offices */
-.topline .brand{display:inline-flex;align-items:center;gap:9px}
-.topline .brand img{height:26px;width:26px;object-fit:contain;border-radius:6px;flex:0 0 auto}
+/* ---------- cartes ---------- */
+.card {
+  background: var(--bg-2); border-radius: var(--r-lg);
+  padding: 18px; margin: 16px 0; box-shadow: var(--elev);
+}
+
+/* ---------- formulaires ---------- */
+label { display: block; font-size: .8rem; color: var(--label-2); margin: .7rem 0 .25rem; }
+input, select, textarea {
+  width: 100%; padding: .65rem .75rem;
+  background: var(--fill); border: 1px solid transparent; border-radius: var(--r);
+  color: var(--label); font: inherit; outline: none;
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--or); background: var(--bg-2); }
+input[type=checkbox] { width: auto; }
+input[type=file] { padding: .45rem; background: transparent; }
+textarea { resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.check { margin-top: 1.6rem; }
+
+/* ---------- boutons ---------- */
+.btn {
+  display: inline-block; padding: .62rem 1.05rem; border-radius: var(--r);
+  border: 1px solid transparent; font: inherit; font-weight: 600;
+  cursor: pointer; margin-top: 12px; transition: transform .15s var(--ease), background .2s var(--ease);
+}
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--rouge); color: #fff; }
+.btn.primary:hover { background: var(--rouge-fonce); }
+.btn.ghost { background: var(--fill); color: var(--label); border-color: var(--sep); }
+.btn.ghost:hover { background: var(--fill-2); }
+.btn.sm { padding: .38rem .65rem; font-size: .82rem; margin: 0; }
+.btn.danger { background: transparent; color: var(--rouge); border-color: var(--sep); }
+.actions { display: flex; gap: 10px; align-items: center; }
+.actions .btn { margin-top: 16px; }
+
+/* ---------- messages ---------- */
+.msg { margin: .6rem 0 0; font-size: .9rem; min-height: 1.2em; color: var(--label-2); }
+.msg.err { color: var(--rouge); }
+.msg.ok { color: #1a7f37; }
+@media (prefers-color-scheme: dark) { .msg.ok { color: #4cd07d; } }
+
+/* ---------- photos ---------- */
+.toolbar { display: flex; align-items: center; margin-top: 18px; }
+.slots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.slot {
+  position: relative; width: 104px; height: 78px;
+  border: 1px solid var(--sep); border-radius: 12px; overflow: hidden; background: var(--fill);
+}
+.slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slot .x {
+  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px;
+  border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff;
+  cursor: pointer; font-size: 13px; line-height: 1;
+}
+.slot .tag {
+  position: absolute; bottom: 3px; left: 3px; font-size: .62rem;
+  background: rgba(0,0,0,.7); color: #fff; padding: 1px 5px; border-radius: 5px;
+}
+
+/* ---------- listes ---------- */
+.list { display: grid; gap: 10px; margin-top: 8px; }
+.row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg-2); border-radius: var(--r); padding: 10px; box-shadow: var(--elev);
+}
+.row img { width: 78px; height: 58px; object-fit: cover; border-radius: 9px; background: var(--fill); }
+.row .info { flex: 1; min-width: 0; }
+.row .info b { display: block; }
+.row .info span { color: var(--label-2); font-size: .85rem; }
+.row .acts { display: flex; gap: 8px; }
+.pill {
+  display: inline-block; font-size: .72rem; padding: .12rem .55rem; border-radius: 999px;
+  background: var(--fill); color: var(--label-2);
+}
+.pill.vendu { background: rgba(216,30,39,.16); color: var(--rouge); }
+.pill.reserve { background: rgba(232,170,22,.2); color: #8f5e00; }
+@media (prefers-color-scheme: dark) { .pill.reserve { color: #f6c740; } }
+
+#login { max-width: 420px; margin: 40px auto; }
+
+/* ---------- encart de routage des numéros ---------- */
+.route {
+  margin: 4px 0 14px; padding: 12px 14px; border-radius: var(--r);
+  background: var(--fill); color: var(--label-2); font-size: 14px; line-height: 1.5;
+}
+.route:empty { display: none; }
+
+/* ---------- contrôle segmenté iOS ---------- */
+.segments {
+  display: flex; gap: 4px; margin: 14px 0 6px;
+  background: var(--fill); border-radius: 14px; padding: 4px;
+}
+.segments .seg {
+  flex: 1; padding: 10px 12px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--label-2);
+  font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.segments .seg.active {
+  background: var(--bg-2); color: var(--label);
+  box-shadow: 0 1px 3px rgba(0,0,0,.14);
+}
+.segments .seg[disabled] { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .topline .lnk { display: none; }
+  .segments { overflow-x: auto; }
+  .segments .seg { flex: 0 0 auto; }
+}

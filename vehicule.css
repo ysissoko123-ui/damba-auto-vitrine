@@ -1,35 +1,21 @@
-/* Damba Auto — page véhicule (fiche + galerie photos). */
-.vh{position:sticky;top:0;z-index:10;background:rgba(10,11,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bord)}
-.vh-in{display:flex;align-items:center;gap:10px;height:60px}
-.vh-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--blanc)}
-.vh-brand img{width:40px;height:40px;border-radius:50%}
-.vh-brand b{letter-spacing:.06em}
-.vh-brand span{font-size:.85rem;color:var(--gris)}
-.vh-grow{flex:1}
-main.wrap{padding-top:26px;padding-bottom:40px}
-.vh-cat{color:var(--or);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;margin:0 0 .3rem}
-main h1{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 .3rem}
-.vh-statut{display:inline-block;font-size:.75rem;padding:.18rem .6rem;border-radius:999px;border:1px solid var(--bord);color:var(--gris);margin:0 0 1rem}
-.gallery{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.6rem;margin-bottom:1.4rem}
-.gallery .ph{flex:0 0 auto;scroll-snap-align:start;border-radius:12px;overflow:hidden;border:1px solid var(--bord);background:#111}
-.gallery .ph img{display:block;height:min(58vw,380px);width:auto;max-width:88vw;object-fit:cover}
-.vh-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
-.vh-specs{list-style:none;margin:0;padding:0;border:1px solid var(--bord);border-radius:14px;overflow:hidden}
-.vh-specs li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem .95rem;border-bottom:1px solid var(--bord);background:var(--pan)}
-.vh-specs li:last-child{border-bottom:0}
-.vh-specs span{color:var(--gris);font-size:.85rem}
-.vh-desc{color:#cfd2d8;line-height:1.6}
-.vh-cta .btn{display:block;text-align:center;margin-top:.6rem}
-.vh-note{color:var(--gris);font-size:.8rem;margin-top:.9rem}
-.vh-foot{border-top:1px solid var(--bord);margin-top:2rem;padding:1.4rem 18px;color:var(--gris);font-size:.85rem}
-@media(max-width:760px){.vh-grid{grid-template-columns:1fr}}
+/* ============================================================
+   Damba Auto — fiche véhicule /v/<slug>.
+   La base (en-tête, galerie, spécifications, visionneuse) est
+   désormais dans styles.css (clair + sombre automatiques).
+   Ce fichier ne contient que les compléments propres à la fiche.
+   ============================================================ */
 
-/* Visionneuse plein ecran (les photos ne renvoient plus vers Supabase). */
-.gallery button.ph{padding:0;font:inherit;color:inherit;cursor:zoom-in}
-.vlb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(6,7,9,.94)}
-.vlb.open{display:flex}
-.vlb-img{max-width:92vw;max-height:86vh;border-radius:10px;object-fit:contain}
-.vlb-close{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer;line-height:1}
-.vlb-prev,.vlb-next{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:3rem;cursor:pointer;padding:0 14px;line-height:1}
-.vlb-prev{left:6px}.vlb-next{right:6px}
-.vlb-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#cfd2d8;font-size:.85rem}
+/* la galerie est une série de boutons : on neutralise le style natif */
+.gallery button.ph { padding: 0; font: inherit; color: inherit; cursor: zoom-in; }
+.gallery { scrollbar-width: thin; }
+.gallery::-webkit-scrollbar { height: 6px; }
+.gallery::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 3px; }
+
+/* la description peut contenir des sauts de ligne saisis par l'admin */
+.vh-desc { white-space: pre-line; }
+
+/* barre d'action bien séparée du contenu sur petit écran */
+@media (max-width: 760px) {
+  .vh-cta { margin-top: .4rem; }
+  .vh-cta .btn { margin-top: .5rem; }
+}

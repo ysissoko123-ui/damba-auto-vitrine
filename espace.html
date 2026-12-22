@@ -2,26 +2,34 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Espace client — Damba Auto SARL</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0e" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180-v2.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Damba Auto">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="espace.css">
-
 </head>
-<body>
+<body class="espace-body">
 
-<header class="espace-top">
-  <div class="wrap in">
-    <a class="brand" href="index.html"><img src="icons/app-icon-192-v2.png" alt="Damba Auto">DAMBA AUTO <span class="brand-sub">· Espace client</span></a>
-    <div class="top-actions">
-      <span id="who" class="muted small who"></span>
-      <a href="index.html" class="btn btn-ghost btn-sm">Retour au site</a>
+<header class="topbar espace-top">
+  <div class="wrap inner">
+    <a class="brand" href="index.html">
+      <img src="icons/app-icon-192-v2.png" alt="Damba Auto">
+      <span class="name"><b>DAMBA AUTO</b><span>ESPACE CLIENT</span></span>
+    </a>
+    <div class="head-actions">
+      <span id="who" class="who"></span>
+      <a class="tel" href="index.html">Le site</a>
       <button id="logout" class="btn btn-ghost btn-sm" type="button" hidden>Quitter</button>
     </div>
   </div>
@@ -29,54 +37,165 @@
 
 <main class="wrap espace-main">
 
-  <!-- Connexion -->
-  <section id="login">
+  <!-- ================= Connexion ================= -->
+  <section id="login" class="espace-login">
+    <div class="lg-logo"><img src="icons/app-icon-192-v2.png" alt="Damba Auto SARL"></div>
     <h1>Mon espace</h1>
-    <p class="muted">Compte créé par Damba Auto après vérification. Pas d'inscription libre.</p>
+    <p class="muted">Votre compte est créé par Damba Auto après vérification.</p>
     <form id="login-form" class="card">
-      <label for="email">E-mail</label>
-      <input id="email" name="email" type="email" autocomplete="email" required>
-      <label for="password">Mot de passe</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
-      <button class="btn btn-or w100 mt16" type="submit">Se connecter</button>
+      <div class="row">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="row">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-or btn-lg full" type="submit">Se connecter</button>
       <p class="msg" id="login-msg"></p>
     </form>
   </section>
 
-  <!-- Application -->
+  <!-- ================= Application ================= -->
   <section id="app" hidden>
-    <h1>Bonjour</h1>
-    <p class="muted mb22">Vos véhicules, documents et demandes, en un seul endroit.</p>
-
-    <div class="card">
-      <h2>Mes véhicules</h2>
-      <div id="veh"><p class="empty">Chargement…</p></div>
+    <div class="espace-head">
+      <h1>Bonjour</h1>
+      <p class="muted">Vos véhicules, documents, devis et réservations.</p>
     </div>
 
-    <div class="card">
-      <h2>Mes documents</h2>
-      <div id="docs"><p class="empty">Chargement…</p></div>
+    <div class="espace-seg" id="espace-seg" role="tablist" aria-label="Sections de l'espace client">
+      <button class="seg on" type="button" data-tab="apercu" role="tab">Aperçu</button>
+      <button class="seg" type="button" data-tab="vehicules" role="tab">Véhicules</button>
+      <button class="seg" type="button" data-tab="documents" role="tab">Documents</button>
+      <button class="seg" type="button" data-tab="demandes" role="tab">Devis</button>
+      <button class="seg" type="button" data-tab="reserver" role="tab">Réserver</button>
     </div>
 
-    <div class="card">
-      <h2>Mes demandes de devis</h2>
-      <form id="dem-form">
-        <label for="d-cat">Catégorie</label>
-        <select id="d-cat" name="categorie">
-          <option value="vehicule_leger">Véhicule léger</option>
-          <option value="poids_lourd">Poids lourd / engin</option>
-          <option value="pieces">Pièces détachées</option>
-        </select>
-        <label for="d-besoin">Votre besoin</label>
-        <textarea id="d-besoin" name="besoin" rows="3" required placeholder="Ex. 2 × pick-up 4x4 diesel, budget, usage…"></textarea>
-        <button class="btn btn-or w100 mt14" type="submit">Envoyer la demande</button>
-        <p class="msg" id="dem-msg"></p>
-      </form>
-      <div id="dems" class="mt14"></div>
+    <!-- Aperçu -->
+    <div class="panel on" data-panel="apercu">
+      <div class="tiles">
+        <div class="tile"><b id="st-veh">—</b><span>véhicules</span></div>
+        <div class="tile"><b id="st-docs">—</b><span>documents</span></div>
+        <div class="tile"><b id="st-dem">—</b><span>demandes</span></div>
+        <div class="tile"><b id="st-res">—</b><span>réservations</span></div>
+      </div>
+      <div class="card">
+        <h2>Besoin d'aide ?</h2>
+        <p class="muted small">Notre équipe répond du lundi au samedi.</p>
+        <div class="quick">
+          <a class="btn btn-or" href="tel:+22320230810">Appeler le bureau</a>
+          <a class="btn btn-ghost" href="index.html#vehicules">Voir le catalogue</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Véhicules -->
+    <div class="panel" data-panel="vehicules">
+      <div class="card">
+        <h2>Mes véhicules</h2>
+        <div id="veh"><p class="empty">Chargement…</p></div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="panel" data-panel="documents">
+      <div class="card">
+        <h2>Mes documents</h2>
+        <div id="docs"><p class="empty">Chargement…</p></div>
+      </div>
+    </div>
+
+    <!-- Devis -->
+    <div class="panel" data-panel="demandes">
+      <div class="card">
+        <h2>Nouvelle demande de devis</h2>
+        <form id="dem-form">
+          <div class="row">
+            <label for="d-cat">Catégorie</label>
+            <select id="d-cat" name="categorie">
+              <option value="vehicule_leger">Véhicule léger</option>
+              <option value="poids_lourd">Poids lourd / engin</option>
+              <option value="pieces">Pièces détachées</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="d-besoin">Votre besoin</label>
+            <textarea id="d-besoin" name="besoin" rows="3" required placeholder="Ex. 2 × pick-up 4x4 diesel, budget, usage…"></textarea>
+          </div>
+          <button class="btn btn-or btn-lg full" type="submit">Envoyer la demande</button>
+          <p class="msg" id="dem-msg"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Mes demandes</h2>
+        <div id="dems"><p class="empty">Chargement…</p></div>
+      </div>
+    </div>
+
+    <!-- Réserver -->
+    <div class="panel" data-panel="reserver">
+      <div class="card">
+        <h2>Réserver un service</h2>
+        <form id="res-form">
+          <div class="row">
+            <label for="r-service">Service</label>
+            <select id="r-service" name="service">
+              <option>Entretien / SAV</option>
+              <option>Pièces détachées</option>
+              <option>Import sur commande</option>
+              <option>Location de porte-véhicule</option>
+              <option>Reprise / dédommagement</option>
+              <option>Rendez-vous au parc</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="r-veh">Véhicule (facultatif)</label>
+            <select id="r-veh" name="vehicule_id"><option value="">— aucun —</option></select>
+          </div>
+          <div class="row">
+            <label for="r-date">Date souhaitée</label>
+            <input id="r-date" name="date_souhaite" type="date">
+          </div>
+          <div class="row">
+            <label for="r-msg-txt">Précisions</label>
+            <textarea id="r-msg-txt" name="message" rows="3" placeholder="Ex. vidange + contrôle des freins."></textarea>
+          </div>
+          <button class="btn btn-or btn-lg full" type="submit">Envoyer la réservation</button>
+          <p class="msg" id="res-msg"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Mes réservations</h2>
+        <div id="res-list"><p class="empty">Chargement…</p></div>
+      </div>
     </div>
   </section>
 
 </main>
+
+<!-- ============ tab bar iOS (mobile) ============ -->
+<nav class="tabbar" id="tabbar" hidden aria-label="Sections de l'espace client">
+  <button type="button" data-tab="apercu" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+    Aperçu
+  </button>
+  <button type="button" data-tab="vehicules">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17h14M6.5 17l1-4.5A2 2 0 0 1 9.5 11h5a2 2 0 0 1 2 1.5L17.5 17"/><path d="M4 17v2h2.5v-2M17.5 17v2H20v-2"/></svg>
+    Véhicules
+  </button>
+  <button type="button" data-tab="documents">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+    Documents
+  </button>
+  <button type="button" data-tab="demandes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v14H8l-4 3z"/></svg>
+    Devis
+  </button>
+  <button type="button" data-tab="reserver">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    Réserver
+  </button>
+</nav>
 
 <script src="config.js"></script>
 <script src="espace.js"></script>

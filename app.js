@@ -315,6 +315,41 @@
       a.addEventListener("click", function () { if (nav) nav.classList.remove("open"); });
     });
 
+    /* --- tab bar iOS : masquage au défilement + onglet actif --- */
+    var tabbar = $("#tabbar");
+    if (tabbar) {
+      var lastY = window.pageYOffset || 0, ticking = false;
+      function onScroll() {
+        var y = window.pageYOffset || 0;
+        if (Math.abs(y - lastY) > 6) {
+          if (y > 160 && y > lastY) tabbar.classList.add("hide");
+          else tabbar.classList.remove("hide");
+          lastY = y;
+        }
+        ticking = false;
+      }
+      window.addEventListener("scroll", function () {
+        if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+      }, { passive: true });
+
+      var liens = $all("#tabbar a");
+      var cibles = liens.map(function (a) {
+        var h = a.getAttribute("href") || "";
+        return h.charAt(0) === "#" ? document.querySelector(h) : null;
+      });
+      if ("IntersectionObserver" in window) {
+        var ioTab = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var i = cibles.indexOf(en.target);
+            if (i < 0) return;
+            liens.forEach(function (a, k) { a.classList.toggle("on", k === i); });
+          });
+        }, { rootMargin: "-45% 0px -50% 0px" });
+        cibles.forEach(function (n) { if (n) ioTab.observe(n); });
+      }
+    }
+
     var form = $("#contact-form");
     function formData() {
       return {

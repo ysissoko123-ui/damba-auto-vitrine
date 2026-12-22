@@ -1,33 +1,116 @@
-/* styles extraits de espace.html (CSP-compatible) */
-.espace-top { border-bottom: 1px solid var(--bord); }
-  .espace-top .in { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; }
-  .espace-top .brand { font-family: var(--serif); font-size:1rem; letter-spacing:.4px; }
-  .espace-main { padding: 30px 0 80px; }
-  .espace-main h1 { font-size:1.6rem; }
-  .espace-main h2 { font-size:1.1rem; margin-bottom:.6rem; }
-  .espace-main label { display:block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gris-2); margin:12px 0 5px; }
-  .espace-main input, .espace-main select, .espace-main textarea {
-    width:100%; background:var(--noir-3); border:1px solid var(--bord); border-radius:var(--r);
-    padding:.7rem; color:var(--blanc); font-family:var(--sans); font-size:.95rem; outline:none;
+/* ============================================================
+   Damba Auto — Espace client (portail).
+   S'appuie sur les jetons de styles.css (clair / sombre auto).
+   ============================================================ */
+
+.espace-body { background: var(--bg); }
+
+/* ---------- en-tête ---------- */
+.espace-top .inner { height: 58px; }
+.espace-top .brand img { height: 32px; width: 32px; border-radius: 9px; }
+.espace-top .who {
+  font-size: .8rem; color: var(--label-3);
+  max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------- mise en page ---------- */
+.espace-main { padding: 1.6rem 0 3rem; }
+.espace-head h1 { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+.espace-head p { margin: .4rem 0 1.2rem; }
+
+/* ---------- connexion ---------- */
+.espace-login { max-width: 400px; margin: 8vh auto 0; text-align: center; }
+.espace-login .lg-logo {
+  width: 68px; height: 68px; margin: 0 auto 1rem;
+  border-radius: 19px; overflow: hidden; box-shadow: var(--elev);
+}
+.espace-login .lg-logo img { width: 100%; height: 100%; object-fit: cover; }
+.espace-login h1 { font-size: 1.7rem; }
+.espace-login p { margin: .5rem 0 1.4rem; font-size: .92rem; }
+.espace-login .card { text-align: left; }
+
+/* ---------- cartes & formulaires ---------- */
+.card {
+  background: var(--bg-2); border-radius: var(--r-lg);
+  padding: 1.2rem 1.25rem 1.35rem; box-shadow: var(--elev);
+  margin-bottom: .9rem;
+}
+.card h2 { font-size: 1.05rem; margin-bottom: .8rem; }
+.row { margin-bottom: .85rem; }
+.card label {
+  display: block; font-size: .64rem; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--label-3); margin-bottom: .35rem;
+}
+.card input, .card select, .card textarea {
+  width: 100%; background: var(--fill); border: 1px solid transparent;
+  border-radius: var(--r); padding: .75rem .85rem; color: var(--label);
+  font-family: var(--font); font-size: 1rem; outline: none;
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+.card input:focus, .card select:focus, .card textarea:focus {
+  border-color: var(--or); background: var(--bg-2);
+}
+.card textarea { resize: vertical; }
+.card .btn.full { margin-top: .4rem; }
+.quick { display: flex; gap: .5rem; flex-wrap: wrap; }
+.quick .btn { flex: 1 1 auto; }
+
+/* ---------- tuiles de synthèse ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-bottom: .9rem; }
+.tile {
+  background: var(--bg-2); border-radius: var(--r-lg); box-shadow: var(--elev);
+  padding: 1rem .8rem; text-align: center;
+}
+.tile b { display: block; font-size: 1.5rem; line-height: 1.1; }
+.tile span {
+  font-size: .64rem; text-transform: uppercase; letter-spacing: .1em; color: var(--label-3);
+}
+
+/* ---------- listes ---------- */
+.kv {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem;
+  border-bottom: 1px solid var(--sep-2); padding: .8rem 0; font-size: .95rem;
+}
+.kv:last-child { border-bottom: 0; }
+.kv .a { color: var(--label-2); min-width: 0; }
+.kv .b { font-weight: 600; }
+.pill {
+  font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
+  padding: .2rem .6rem; border-radius: 999px; background: var(--fill);
+  color: var(--label-2); white-space: nowrap;
+}
+.pill.ok { background: rgba(31,175,82,.16); color: #1a7f37; }
+.pill.warn { background: rgba(232,170,22,.2); color: #8f5e00; }
+@media (prefers-color-scheme: dark) { .pill.warn { color: #f6c740; } }
+.empty { color: var(--label-3); font-size: .9rem; margin: .2rem 0; }
+.msg { margin: .6rem 0 0; font-size: .88rem; min-height: 1.1em; color: var(--label-2); }
+.msg.err { color: var(--rouge); font-weight: 600; }
+.msg.ok { color: #1a7f37; font-weight: 600; }
+
+/* ---------- onglets ---------- */
+.panel { display: none; }
+.panel.on { display: block; }
+
+/* contrôle segmenté iOS (écrans larges) */
+.espace-seg { display: none; }
+@media (min-width: 901px) {
+  .espace-seg {
+    display: flex; gap: 4px; background: var(--fill);
+    border-radius: 14px; padding: 4px; margin: 1.2rem 0 1.4rem;
   }
-  .espace-main input:focus, .espace-main select:focus, .espace-main textarea:focus { border-color: var(--or); }
-  #login { max-width: 430px; margin: 40px auto; }
-  .kv { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--bord); padding:9px 0; font-size:.9rem; }
-  .kv:last-child { border-bottom:0; }
-  .kv .a { color: var(--gris); }
-  .pill { font-size:.68rem; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border:1px solid var(--bord-fort); border-radius:99px; color:var(--gris); white-space:nowrap; }
-  .pill.ok { border-color: var(--or); color: var(--or); }
-  .empty { color: var(--gris-2); font-size:.88rem; }
+  .espace-seg .seg {
+    flex: 1; padding: .6rem .8rem; border: 0; border-radius: 11px;
+    background: transparent; color: var(--label-2);
+    font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer;
+    transition: background .2s var(--ease), color .2s var(--ease);
+  }
+  .espace-seg .seg.on {
+    background: var(--bg-2); color: var(--label);
+    box-shadow: 0 1px 3px rgba(0,0,0,.14);
+  }
+}
 
-/* utilitaires (remplacent les styles inline, compatibles CSP) */
-.brand-sub{color:var(--gris-2);font-family:var(--sans);font-size:.8rem}
-.top-actions{display:flex;gap:10px;align-items:center}
-.who{font-size:.8rem}
-.w100{width:100%}
-.mt16{margin-top:16px}
-.mt14{margin-top:14px}
-.mb22{margin-bottom:22px}
-
-/* Icône officielle dans l'en-tête de l'espace client */
-.espace-top .brand{display:inline-flex;align-items:center;gap:9px}
-.espace-top .brand img{height:24px;width:24px;object-fit:contain;border-radius:6px;flex:0 0 auto}
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .espace-login { margin-top: 4vh; }
+}

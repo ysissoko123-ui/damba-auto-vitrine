@@ -36,13 +36,48 @@ window.DAMBA_SUPABASE = {
   bucket: "vehicules"
 };
 
-/* Bandeau publicitaire défilant : modifie librement cette liste.
-   Chaque ligne = un message. Ajoute { text, href } pour un lien. */
+/* ============================================================
+   PANNEAU PUBLICITAIRE DÉFILANT (accueil) — secours local.
+   Le contenu réel se gère SANS REDÉPLOYER depuis le back-office :
+   https://dambaauto.com/admin-plateforme.html  → onglet « Bannières ».
+   Cette liste n'est utilisée QUE si Supabase est injoignable.
+   Chaque entrée : { titre, texte, image, lien, tag, actif }
+     image : URL Supabase Storage, ou chemin local « img/… »
+     actif : false pour masquer sans supprimer
+   ============================================================ */
+window.DAMBA_BANNIERES = [
+  {
+    tag: "Bamako · Mali",
+    titre: "Votre mobilité, notre priorité.",
+    texte: "Vente, import, pièces et entretien.",
+    image: "img/showroom.png",
+    lien: "#vehicules",
+    actif: true
+  },
+  {
+    tag: "Import sur commande",
+    titre: "Votre véhicule importé, prêt à rouler.",
+    texte: "Asie · Europe — jusqu'à la carte grise et la plaque.",
+    image: "",
+    lien: "services/import-vehicules-mali",
+    actif: true
+  },
+  {
+    tag: "Entreprises · ONG · Mines",
+    titre: "Un partenaire pour votre flotte.",
+    texte: "Devis écrit, facture et documents administratifs.",
+    image: "",
+    lien: "mailto:dambaautosarl@gmail.com?subject=Devis%20flotte%20%E2%80%94%20Damba%20Auto",
+    actif: true
+  }
+];
+
+/* Ancien bandeau texte (compatibilité) : sert de secours ultime. */
 window.DAMBA_TICKER = [
   "Véhicules neufs & d'occasion — prix rendu Bamako",
   "Import & dédouanement sur commande — Asie, Europe",
   "Pièces détachées d'origine & SAV — garages partenaires à Bamako",
-  "Location avec chauffeur & longue durée pour les organisations",
+  "Location de porte-véhicule — transport de vos véhicules sur devis",
   { text: "Entreprises, ONG, mines : devis écrit & facture — nous écrire", href: "mailto:dambaautosarl@gmail.com?subject=Demande%20de%20devis%20%E2%80%94%20Damba%20Auto" },
   "Parc Damba Auto — Daoudabougou, Avenue OUA (face Shell), Bamako"
 ];
