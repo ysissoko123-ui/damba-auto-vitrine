@@ -428,17 +428,9 @@
     loadVehicules().then(function (list) { vehicules = list; wire(); });
   }
 
-  function registerServiceWorker() {
-    if (!("serviceWorker" in navigator)) return;
-    var https = location.protocol === "https:";
-    var local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-    if (!https && !local) return;
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
-    });
-  }
+  /* L'enregistrement du service worker et la mise a jour automatique
+     sont geres par maj.js (charge avant app.js). */
 
-  registerServiceWorker();
   if (document.readyState !== "loading") boot();
   else document.addEventListener("DOMContentLoaded", boot);
 })();

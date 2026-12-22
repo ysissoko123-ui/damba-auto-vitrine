@@ -5,14 +5,17 @@
 
    Strategie :
    - pages (navigation) : reseau d'abord -> cache -> page hors ligne.
-     Le contenu reste a jour des qu'il y a de la connexion.
-   - ressources statiques du site : cache d'abord, revalidation en fond.
+   - code (HTML / CSS / JS / manifeste) : cache d'abord (RAPIDE, important
+     sur les reseaux maliens) + revalidation en arriere-plan ; si la version
+     servie par le serveur differe de celle du cache, on PREVIENT la page
+     qui affiche « Nouvelle version disponible » et se recharge.
+   - photos / icones / polices : cache d'abord, rafraichi en arriere-plan.
    - donnees Supabase (autre domaine) : jamais mises en cache.
    Aucun script en ligne, aucun eval.
    ============================================================ */
 "use strict";
 
-var VERSION = "v20";
+var VERSION = "v24";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
@@ -27,6 +30,7 @@ var SHELL_FILES = [
   "./data/vehicules.js",
   "./app.js",
   "./billboard.js",
+  "./maj.js",
   "./vehicule.js",
   "./manifest.webmanifest",
   "./icons/app-icon-192-v2.png",
@@ -84,6 +88,29 @@ function isSameOrigin(url) {
   return new URL(url, self.location.href).origin === self.location.origin;
 }
 
+// Cherche une ressource : le cache RUNTIME (le plus frais) d'abord, puis le
+// cache SHELL (precharge a l'installation). Sans cette priorite, la copie
+// figee du cache SHELL gagnait toujours et le site ne se mettait jamais a jour.
+function chercher(req) {
+  return caches.open(RUNTIME_CACHE)
+    .then(function (c) { return c.match(req); })
+    .then(function (hit) { return hit || caches.match(req); })
+    .catch(function () { return caches.match(req); });
+}
+
+// Empreinte d'une reponse : sert a detecter qu'un fichier a change sur le
+// serveur sans qu'on ait touche a VERSION (deploiement automatique).
+function marqueur(res) {
+  return res.headers.get("etag") || res.headers.get("last-modified") || "";
+}
+
+// Previent toutes les fenetres ouvertes qu'une nouvelle version est servie.
+function prevenirMiseAJour() {
+  return self.clients.matchAll({ type: "window" }).then(function (liste) {
+    liste.forEach(function (c) { c.postMessage({ type: "damba-maj" }); });
+  }).catch(function () {});
+}
+
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
@@ -102,9 +129,9 @@ self.addEventListener("fetch", function (event) {
         caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); });
         return res;
       }).catch(function () {
-        return caches.match(req).then(function (hit) {
+        return chercher(req).then(function (hit) {
           if (hit) return hit;
-          return caches.match("./index.html").then(function (idx) {
+          return chercher("./index.html").then(function (idx) {
             if (idx) return idx;
             return new Response(OFFLINE_HTML, {
               headers: { "Content-Type": "text/html; charset=utf-8" }
@@ -116,17 +143,42 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Ressources du site : cache d'abord, mise a jour en arriere-plan.
+  // Ressources du site : le CODE d'abord frais, les MEDIAS depuis le cache.
+  var MEDIA = /\.(png|jpe?g|webp|avif|gif|svg|ico|mp3|m4a|woff2?|ttf)$/i;
+
+  if (MEDIA.test(url.pathname)) {
+    // Photos, icones, polices : cache d'abord, rafraichi en arriere-plan.
+    event.respondWith(
+      chercher(req).then(function (hit) {
+        var reseau = fetch(req).then(function (res) {
+          if (res && res.status === 200 && res.type === "basic") {
+            var copie = res.clone();
+            caches.open(RUNTIME_CACHE).then(function (c) { c.put(req, copie); });
+          }
+          return res;
+        }).catch(function () { return hit; });
+        return hit || reseau;
+      })
+    );
+    return;
+  }
+
+  // HTML, CSS, JS, manifeste : cache d'abord (rapide) + revalidation en
+  // arriere-plan. Si le serveur sert une version differente de celle du
+  // cache, on previent la page : elle recharge et affiche le nouveau code.
   event.respondWith(
-    caches.match(req).then(function (hit) {
-      var network = fetch(req).then(function (res) {
+    chercher(req).then(function (hit) {
+      var reseau = fetch(req).then(function (res) {
         if (res && res.status === 200 && res.type === "basic") {
-          var copy = res.clone();
-          caches.open(RUNTIME_CACHE).then(function (c) { c.put(req, copy); });
+          var copie = res.clone();
+          caches.open(RUNTIME_CACHE).then(function (c) { c.put(req, copie); });
+          if (hit && marqueur(res) && marqueur(hit) && marqueur(res) !== marqueur(hit)) {
+            prevenirMiseAJour();
+          }
         }
         return res;
       }).catch(function () { return hit; });
-      return hit || network;
+      return hit || reseau;
     })
   );
 });

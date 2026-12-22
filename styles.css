@@ -621,6 +621,32 @@ section.block.alt { background: var(--bg-2); }
 .wa:hover { transform: scale(1.06); }
 .wa svg { width: 27px; height: 27px; }
 
+/* ============ 19 bis. BANDEAU « NOUVELLE VERSION » ============ */
+.maj {
+  position: fixed; z-index: 300;
+  left: 50%; transform: translateX(-50%);
+  bottom: 1rem;
+  display: flex; align-items: center; gap: .8rem;
+  padding: .55rem .6rem .55rem 1rem;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border: 1px solid var(--glass-bord);
+  box-shadow: var(--glass-shadow);
+  font-size: .86rem; font-weight: 600; white-space: nowrap;
+  animation: maj-in .35s var(--ease) both;
+}
+.maj .btn { margin: 0; }
+@keyframes maj-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 900px) {
+  .maj { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .maj { animation: none; } }
+
 /* ============ 20. VISIONNEUSE (accueil) ============ */
 .thumb.zoom { cursor: zoom-in; }
 .card .thumb .pc {
