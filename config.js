@@ -39,7 +39,7 @@ window.DAMBA_SUPABASE = {
 /* ============================================================
    PANNEAU PUBLICITAIRE DÉFILANT (accueil) — secours local.
    Le contenu réel se gère SANS REDÉPLOYER depuis le back-office :
-   https://dambaauto.com/admin-plateforme.html  → onglet « Bannières ».
+   https://dambaauto.com/bannieres  (Espace administrateur → Panneau publicitaire).
    Cette liste n'est utilisée QUE si Supabase est injoignable.
    Chaque entrée : { titre, texte, image, lien, tag, actif }
      image : URL Supabase Storage, ou chemin local « img/… »

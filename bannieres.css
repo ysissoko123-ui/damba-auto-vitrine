@@ -1,48 +1,28 @@
 /* ============================================================
-   Damba Auto — Back-office « Espace client · gestion ».
+   Damba Auto — back-office du panneau publicitaire.
    Complète admin.css (jetons clair/sombre de styles.css).
    ============================================================ */
-
-.panel { display: none; }
-.panel.on { display: block; }
 
 .ap-field { margin: 10px 0; }
 .ap-field label {
   display: block; font-size: .74rem; letter-spacing: .06em;
   text-transform: uppercase; color: var(--label-3); margin-bottom: 5px;
 }
-.ap-field input, .ap-field select, .ap-field textarea {
+.ap-field input, .ap-field select {
   width: 100%; background: var(--fill); border: 1px solid transparent;
   border-radius: var(--r); padding: .65rem .75rem; color: var(--label);
   font-family: inherit; font-size: .94rem; outline: none;
 }
-.ap-field input:focus, .ap-field select:focus, .ap-field textarea:focus {
-  border-color: var(--or); background: var(--bg-2);
-}
+.ap-field input:focus, .ap-field select:focus { border-color: var(--or); background: var(--bg-2); }
 .ap-field input[type=file] { padding: .45rem; background: transparent; }
 .ap-check { display: flex !important; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: .9rem; }
 .ap-check input { width: auto !important; }
-.ap-sel {
-  width: auto; max-width: 100%; background: var(--fill); border: 1px solid var(--sep);
-  border-radius: 10px; padding: .3rem .5rem; color: var(--label); font: inherit; font-size: .84rem;
-}
 
-.ap-row {
-  border-bottom: 1px solid var(--sep-2); padding: 10px 0;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .9rem;
-}
-.ap-row:last-child { border-bottom: 0; }
-.ap-row .a { color: var(--label-2); min-width: 0; }
-.ap-tag {
-  font-size: .7rem; letter-spacing: .04em; text-transform: uppercase;
-  padding: .12rem .55rem; border-radius: 999px; background: var(--fill);
-  color: var(--label-2); white-space: nowrap;
-}
 .ap-h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .ap-empty { color: var(--label-3); font-size: .88rem; }
-.hint-sm { font-size: .82rem; }
+.hint-sm { font-size: .82rem; margin: 0 0 .8rem; }
 
-/* --- activation guidée des tables (depuis le back-office) --- */
+/* --- activation guidée de la table (depuis le back-office) --- */
 .activation {
   background: var(--fill); border-radius: var(--r-lg);
   padding: 1.1rem 1.2rem 1.2rem; margin-top: .6rem;
@@ -57,7 +37,7 @@
   border: 1px solid var(--sep); border-radius: var(--r); padding: .7rem; resize: vertical;
 }
 
-/* --- annonces (panneau publicitaire) --- */
+/* --- annonces --- */
 .ban-row {
   display: flex; gap: 12px; align-items: center;
   border-bottom: 1px solid var(--sep-2); padding: 10px 0;

@@ -11,7 +11,7 @@
    - Zéro ressource externe, zéro police à télécharger.
    ------------------------------------------------------------
    Compatibilité : vehicule.css, service.css, admin.css,
-   espace.css, admin-plateforme.css s'appuient sur les variables
+   bannieres.css s'appuient sur les variables
    ci-dessous (--bord, --blanc, --or, --pan, --serif…). Elles sont
    conservées en ALIAS vers les jetons clair/sombre.
    ============================================================ */
@@ -516,22 +516,6 @@ section.block.alt { background: var(--bg-2); }
 .svc-grid h3 { font-size: 1.02rem; margin-bottom: .4rem; }
 .svc-grid h3 a:hover { color: var(--or); }
 .svc-grid p { color: var(--label-2); font-size: .87rem; margin: 0; line-height: 1.42; }
-
-/* ============ 14. ESPACE CLIENT (appel) ============ */
-.espace-cta {
-  background: var(--bg-2); border-radius: var(--r-xl); box-shadow: var(--elev);
-  padding: clamp(1.6rem, 5vw, 2.6rem);
-  display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap;
-}
-.espace-cta .ico {
-  width: 52px; height: 52px; border-radius: 16px; flex: none;
-  background: var(--fill); color: var(--or);
-  display: flex; align-items: center; justify-content: center;
-}
-.espace-cta .ico svg { width: 26px; height: 26px; }
-.espace-cta .txt { flex: 1 1 240px; }
-.espace-cta h3 { font-size: 1.15rem; margin-bottom: .3rem; }
-.espace-cta p { color: var(--label-2); font-size: .9rem; margin: 0; }
 
 /* ============ 15. CONTACT + FORMULAIRE ============ */
 .contact .cols {

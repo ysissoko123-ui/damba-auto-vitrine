@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/redirect.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0e" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>Damba Auto — Panneau publicitaire</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180-v2.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="bannieres.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topline">
+    <span class="brand"><img src="icons/app-icon-192-v2.png" alt="Damba Auto"><b>DAMBA AUTO</b> · Panneau publicitaire</span>
+    <span class="grow"></span>
+    <a class="lnk" href="admin">Catalogue ↗</a>
+    <a class="lnk" href="./" target="_blank" rel="noopener">Voir le site ↗</a>
+    <button id="logout" class="btn ghost" hidden>Déconnexion</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="login" class="card">
+    <h1>Connexion administrateur</h1>
+    <p class="muted">Le panneau qui défile en haut de la page d'accueil du site.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Se connecter</button>
+      <p id="login-msg" class="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <form id="ban-form" class="card">
+      <h2 class="ap-h2">Nouvelle annonce</h2>
+      <p class="muted hint-sm">Elle apparaît dans le panneau défilant de l'accueil, dès l'ouverture du site. Garde le titre court et une seule phrase.</p>
+      <div class="ap-field"><label>Étiquette (facultatif)</label><input name="tag" placeholder="Import sur commande"></div>
+      <div class="ap-field"><label>Titre (court)</label><input name="titre" placeholder="Votre véhicule importé, prêt à rouler."></div>
+      <div class="ap-field"><label>Texte (une phrase)</label><input name="texte" placeholder="Asie · Europe — jusqu'à la carte grise et la plaque."></div>
+      <div class="ap-field"><label>Image (depuis ton téléphone)</label><input id="ban-file" type="file" accept="image/*"></div>
+      <div class="ap-field"><label>… ou adresse d'une image déjà en ligne</label><input name="image_url" placeholder="https://…"></div>
+      <div class="ap-field"><label>Lien du bouton</label><input name="lien" placeholder="#vehicules, services/import-vehicules-mali ou https://…"></div>
+      <div class="ap-field"><label>Ordre d'affichage (0 = en premier)</label><input name="ordre" type="number" min="0" value="0"></div>
+      <div class="ap-field"><label class="ap-check"><input name="actif" type="checkbox" checked> Afficher sur le site</label></div>
+      <button class="btn primary" type="submit">Publier l'annonce</button>
+      <p class="msg" id="ban-msg" role="alert"></p>
+    </form>
+
+    <div class="card"><h2 class="ap-h2">Annonces en ligne</h2><div id="ban-list"><p class="ap-empty">Chargement…</p></div></div>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="bannieres.js"></script>
+</body>
+</html>
