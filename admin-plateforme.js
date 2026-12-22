@@ -156,6 +156,71 @@
       });
     }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
   }
+  /* ---- activation guidée : créer les tables depuis le back-office ---- */
+  var SQL_FILE = "activation-bannieres.sql";
+  var sqlCache = null;
+
+  function isMissingTable(e) { return /Table manquante/i.test((e && e.message) || ""); }
+  function sqlEditorUrl() {
+    var m = /https:\/\/([a-z0-9]+)\.supabase\.co/i.exec(SB.url || "");
+    return m ? "https://supabase.com/dashboard/project/" + m[1] + "/sql/new"
+             : "https://supabase.com/dashboard";
+  }
+  function loadSql() {
+    if (sqlCache) return Promise.resolve(sqlCache);
+    return fetch(SQL_FILE).then(function (r) {
+      if (!r.ok) throw new Error("script indisponible");
+      return r.text();
+    }).then(function (t) { sqlCache = t; return t; });
+  }
+  function showSql(panel) {
+    var ta = panel.querySelector(".activation-sql");
+    if (!ta) {
+      ta = document.createElement("textarea");
+      ta.className = "activation-sql";
+      ta.rows = 10;
+      ta.readOnly = true;
+      ta.setAttribute("aria-label", "Script SQL d'activation");
+      panel.appendChild(ta);
+    }
+    loadSql().then(function (t) { ta.value = t; ta.focus(); ta.select(); })
+             .catch(function () { ta.value = "Ouvre le fichier supabase/bannieres.sql du dossier du site."; });
+  }
+  function activationPanel(box, quoi, retry) {
+    box.textContent = "";
+    var p = el("div", "activation");
+    p.appendChild(el("b", null, "Activer « " + quoi + " » (une seule fois)"));
+    var ol = document.createElement("ol");
+    ["Clique sur « Copier le script » ci-dessous.",
+     "Clique sur « Ouvrir Supabase » : le SQL Editor s'ouvre sur ton projet.",
+     "Colle dans la zone de texte, puis clique sur Run.",
+     "Reviens ici et clique sur « Vérifier »."
+    ].forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+    p.appendChild(ol);
+
+    var acts = el("div", "activation-acts");
+    var copy = el("button", "btn primary", "Copier le script"); copy.type = "button";
+    copy.addEventListener("click", function () {
+      var ok = function () { copy.textContent = "Copié ✓"; window.setTimeout(function () { copy.textContent = "Copier le script"; }, 2500); };
+      loadSql().then(function (t) {
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(ok);
+        throw new Error("presse-papiers indisponible");
+      }).catch(function () { showSql(p); });
+    });
+    acts.appendChild(copy);
+
+    var open = el("a", "btn ghost", "Ouvrir Supabase ↗");
+    open.href = sqlEditorUrl(); open.target = "_blank"; open.rel = "noopener";
+    acts.appendChild(open);
+
+    var again = el("button", "btn ghost", "Vérifier"); again.type = "button";
+    again.addEventListener("click", function () { msg($("#ban-msg"), ""); retry(); });
+    acts.appendChild(again);
+
+    p.appendChild(acts);
+    box.appendChild(p);
+  }
+
   /* ---- panneau publicitaire (bannières) ---- */
   function uploadImage(file, prefix) {
     var ext = ((file.name || "").split(".").pop() || "jpg").toLowerCase();
@@ -220,7 +285,10 @@
           row.appendChild(acts);
           box.appendChild(row);
         });
-      }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
+      }).catch(function (e) {
+        if (isMissingTable(e)) activationPanel(box, "panneau publicitaire", loadBannieres);
+        else box.appendChild(el("p", "ap-empty", e.message));
+      });
   }
 
   function loadReservations() {
@@ -244,7 +312,10 @@
           });
           wrap.appendChild(sel); box.appendChild(wrap);
         });
-      }).catch(function (e) { box.appendChild(el("p", "ap-empty", e.message)); });
+      }).catch(function (e) {
+        if (isMissingTable(e)) activationPanel(box, "réservations", loadReservations);
+        else box.appendChild(el("p", "ap-empty", e.message));
+      });
   }
 
   function refreshAll() {

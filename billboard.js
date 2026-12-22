@@ -71,6 +71,8 @@
       if (index > 0) im.loading = "lazy";
       if (index === 0) im.setAttribute("fetchpriority", "high");
       s.appendChild(im);
+      /* un emblème/logo se présente entier, pas recadré */
+      if (/logo|embleme|emblem|icon/i.test(img)) s.classList.add("logo");
     } else {
       s.classList.add("noimg");
     }

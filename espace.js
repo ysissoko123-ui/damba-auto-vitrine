@@ -207,7 +207,14 @@
           box.appendChild(row);
         });
       })
-      .catch(function (e) { box.appendChild(el("p", "empty", e.message)); });
+      .catch(function (e) {
+        if (/Table manquante|pas encore activé/.test(e.message)) {
+          box.appendChild(el("p", "empty", "Les réservations en ligne arrivent bientôt. En attendant, appelle le bureau Damba Auto."));
+        } else {
+          box.appendChild(el("p", "empty", e.message));
+        }
+      });
+
   }
 
   function enterApp() {

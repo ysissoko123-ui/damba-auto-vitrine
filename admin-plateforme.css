@@ -42,6 +42,21 @@
 .ap-empty { color: var(--label-3); font-size: .88rem; }
 .hint-sm { font-size: .82rem; }
 
+/* --- activation guidée des tables (depuis le back-office) --- */
+.activation {
+  background: var(--fill); border-radius: var(--r-lg);
+  padding: 1.1rem 1.2rem 1.2rem; margin-top: .6rem;
+}
+.activation b { display: block; font-size: 1rem; margin-bottom: .5rem; }
+.activation ol { margin: 0 0 1rem 1.1rem; color: var(--label-2); font-size: .9rem; line-height: 1.6; }
+.activation-acts { display: flex; gap: .5rem; flex-wrap: wrap; }
+.activation-acts .btn { margin-top: 0; }
+.activation-sql {
+  width: 100%; margin-top: 1rem; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .74rem; line-height: 1.45; background: var(--bg-2); color: var(--label-2);
+  border: 1px solid var(--sep); border-radius: var(--r); padding: .7rem; resize: vertical;
+}
+
 /* --- annonces (panneau publicitaire) --- */
 .ban-row {
   display: flex; gap: 12px; align-items: center;
