@@ -121,12 +121,25 @@ Règles appliquées, conformes au brief (§6) :
 `install_accepted`, `install_dismissed`, `app_installed`, `pwa_opened`,
 `install_error`.
 
-Pour collecter :
-- **Sans cookie (recommandé)** : Cloudflare Web Analytics (déjà sur l'infra).
-  Nécessite d'autoriser son domaine dans la CSP (`connect-src`/`script-src`) —
-  actuellement la CSP est stricte (`script-src 'self'`).
-- **Endpoint Damba** : définir `window.DAMBA_INSTALL_BEACON = "<URL>"` dans
-  `config.js` (l'URL doit respecter la CSP `connect-src` ; Supabase autorisé).
+**Décision (2026-12-23)** : les visites suffisent, les événements d'installation
+ne sont **pas** collectés pour l'instant. La mesure retenue est **Cloudflare Web
+Analytics** (sans cookie). Pour qu'elle fonctionne avec la CSP stricte, la CSP a
+été ouverte au **minimum** :
+- `script-src` += `https://static.cloudflareinsights.com`
+- `connect-src` += `https://cloudflareinsights.com`
+
+Appliqué dans `_headers` (= toutes les pages) et dans la balise meta CSP de toutes
+les pages (`index.html`, `admin.html`, `bannieres.html`, `services/*`, `v/*`) et
+des **générateurs** (`tools/generate_pages.py`, `tools/generate_services.py`)
+pour que la régénération conserve la règle. ⚠️ Ne pas oublier ces deux domaines si
+la CSP est retouchée plus tard.
+
+Pour l'activer : Cloudflare → `dambaauto.com` → Web Analytics → activer (injection
+automatique du mouchard). Aucun cookie, **aucune bannière** nécessaire.
+
+Si un jour on veut collecter les événements d'installation : définir
+`window.DAMBA_INSTALL_BEACON = "<URL>"` dans `config.js` (URL compatible CSP ;
+Supabase autorisé).
 
 ## 11. Tests réalisés (ce qui a réellement été vérifié)
 
