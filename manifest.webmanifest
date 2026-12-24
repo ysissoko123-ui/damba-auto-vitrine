@@ -3,12 +3,16 @@
   "short_name": "Damba Auto",
   "description": "Vente, import et entretien de véhicules à Bamako, Mali.",
   "lang": "fr",
+  "dir": "ltr",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#0a0b0e",
   "theme_color": "#0a0b0e",
+  "categories": ["business", "shopping", "automotive"],
   "icons": [
     {
       "src": "icons/app-icon-192-v2.png",
@@ -27,6 +31,42 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "img/pwa-shot-mobile.jpg",
+      "sizes": "1030x2288",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Accueil de Damba Auto sur mobile (FR)"
+    },
+    {
+      "src": "img/pwa-shot-wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Accueil de Damba Auto"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Véhicules",
+      "short_name": "Véhicules",
+      "url": "./index.html#vehicules",
+      "icons": [{ "src": "icons/app-icon-192-v2.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Pièces détachées",
+      "short_name": "Pièces",
+      "url": "./index.html#pieces",
+      "icons": [{ "src": "icons/app-icon-192-v2.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Contact",
+      "short_name": "Contact",
+      "url": "./index.html#contact",
+      "icons": [{ "src": "icons/app-icon-192-v2.png", "sizes": "192x192" }]
     }
   ]
 }

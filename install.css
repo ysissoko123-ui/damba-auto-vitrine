@@ -1,0 +1,159 @@
+/* ============================================================
+   Damba Auto SARL — invitation à installer la PWA.
+   Design volontairement sobre, inspiré de l'univers iPhone :
+   carte flottante arrondie, boutons modernes, coins maîtrisés.
+   Même apparence sur iPhone et Android (aucune dégradation).
+   ============================================================ */
+
+.da-install {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 140%);
+  width: min(420px, calc(100vw - 24px));
+  z-index: 9000;
+  background: var(--pan, #fff);
+  color: var(--label, #1c1c1e);
+  border: 1px solid var(--sep, rgba(0, 0, 0, .08));
+  border-radius: 22px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+  padding: 16px 16px 14px;
+  opacity: 0;
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .32s ease;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.da-install.da-open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.da-install-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.da-install-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
+}
+.da-install-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+.da-install-sub {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--label-2, #6b6b70);
+}
+.da-install-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.da-install-actions .da-btn {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 620;
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.da-btn-primary {
+  background: var(--or-fill, #e8aa16);
+  color: #14100a;
+}
+.da-btn-primary:active { transform: scale(.98); }
+.da-btn-ghost {
+  background: transparent;
+  color: var(--label, #1c1c1e);
+  border: 1px solid var(--sep, rgba(0, 0, 0, .14));
+}
+.da-install-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bord, rgba(0, 0, 0, .06));
+  color: var(--doux, #6b6b70);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---- Feuille iOS : étapes numérotées ---- */
+.da-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  counter-reset: da;
+}
+.da-steps li {
+  position: relative;
+  padding: 8px 0 8px 40px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  border-top: 1px solid var(--bord, rgba(0, 0, 0, .07));
+}
+.da-steps li:first-child { border-top: 0; }
+.da-steps li::before {
+  counter-increment: da;
+  content: counter(da);
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--or, #e8aa16);
+  color: #14100a;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.da-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bord, rgba(0, 0, 0, .08));
+  vertical-align: -4px;
+  margin: 0 2px;
+}
+.da-share svg { width: 14px; height: 14px; }
+
+/* Mode sombre explicite (si le site ne pilote pas la variable). */
+@media (prefers-color-scheme: dark) {
+  .da-install {
+    background: #16171b;
+    color: #f2f2f2;
+    border-color: rgba(255, 255, 255, .1);
+  }
+  .da-install-sub { color: #a0a0a6; }
+  .da-btn-ghost { color: #f2f2f2; border-color: rgba(255, 255, 255, .18); }
+  .da-install-close { background: rgba(255, 255, 255, .08); color: #d5d5da; }
+  .da-steps li { border-color: rgba(255, 255, 255, .09); }
+  .da-share { background: rgba(255, 255, 255, .12); }
+}
+
+/* L'entrée « Installer » ajoutée au menu doit ressembler aux autres liens. */
+#nav a.da-menu-install { cursor: pointer; }

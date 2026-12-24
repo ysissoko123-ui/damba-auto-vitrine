@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-var VERSION = "v25";
+var VERSION = "v26";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
@@ -24,11 +24,13 @@ var SHELL_FILES = [
   "./",
   "./index.html",
   "./styles.css",
+  "./install.css",
   "./service.css",
   "./vehicule.css",
   "./config.js",
   "./data/vehicules.js",
   "./app.js",
+  "./install.js",
   "./billboard.js",
   "./maj.js",
   "./vehicule.js",
@@ -53,6 +55,10 @@ var OFFLINE_HTML =
   '</head><body><div><h1>Pas de connexion</h1>' +
   "<p>Cette page n'a pas encore ete enregistree. Damba Auto reste joignable.</p>" +
   '<a href="tel:+22320230810">Appeler 20 23 08 10</a></div></body></html>';
+
+// URL ABSOLUE de la coquille : un chemin relatif peut mal se resoudre depuis
+// une page de sous-dossier (/v/, /en/) et faire croire a tort que le cache est vide.
+var INDEX_URL = new URL("./index.html", self.location.href).href;
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -131,7 +137,7 @@ self.addEventListener("fetch", function (event) {
       }).catch(function () {
         return chercher(req).then(function (hit) {
           if (hit) return hit;
-          return chercher("./index.html").then(function (idx) {
+          return chercher(INDEX_URL).then(function (idx) {
             if (idx) return idx;
             return new Response(OFFLINE_HTML, {
               headers: { "Content-Type": "text/html; charset=utf-8" }
