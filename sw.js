@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-var VERSION = "v27";
+var VERSION = "v28";
 var SHELL_CACHE = "damba-shell-" + VERSION;
 var RUNTIME_CACHE = "damba-runtime-" + VERSION;
 
