@@ -18,9 +18,30 @@ const SUPABASE_HOST = "yavmrthktlizhjzhudxb.supabase.co";
 // Clé « publishable » Supabase : PUBLIQUE (déjà exposée dans config.js du site).
 const SUPABASE_KEY = "sb_publishable_eq_kJ0UyzgYDZ_UCjIfQlA_u9aNZ5dL";
 
+/* Anciennes URLs supprimées -> redirection permanente 301.
+   - espace client « v2 » retiré (22/12/2026) : /espace, /devis, /admin-plateforme
+   - page « location de véhicules » retirée (18/12/2026)
+   But : éviter les 404 signalés par Google Search Console et transmettre
+   la valeur SEO vers les pages vivantes. */
+const REDIRECTS = {
+  "/espace": "/",
+  "/devis": "/",
+  "/admin-plateforme": "/",
+  "/services/location-vehicules-bamako": "/services/vente-vehicules-bamako",
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Redirection 301 des anciennes pages supprimées (tolère le / final et le .html).
+    let path = url.pathname;
+    if (path.length > 1) path = path.replace(/\/+$/, "");
+    path = path.replace(/\.html$/, "");
+    const cible = REDIRECTS[path];
+    if (cible) {
+      return Response.redirect(new URL(cible, url.origin).toString(), 301);
+    }
 
     if (url.pathname === "/media") return proxyImage(url);
     if (url.pathname === "/api") return proxyApi(url);
