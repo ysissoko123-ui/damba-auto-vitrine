@@ -10,7 +10,7 @@
        * pieces detachees                              : bureau des pieces
    - COMMERCIAL     -> mobiles selon l'activite
        * vehicules legers (berline, SUV, pick-up, utilitaire) : 76 74 34 73
-       * poids lourds (camion, engin)                          : 77 37 37 62 / 76 74 34 72
+       * poids lourds (camion, engin)                          : 77 37 37 62 / 76 74 34 73
        * pieces detachees                                      : 66 00 46 01 / 76 00 46 01
    Les poids lourds partagent la MEME ligne fixe que les vehicules legers.
    E-MAIL : canal pour COMMANDER et NOUVEAUX PARTENARIATS (entreprises, ONG,
