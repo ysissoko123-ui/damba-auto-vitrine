@@ -19,7 +19,9 @@
   var SB = window.DAMBA_SUPABASE || {};
   var MAXPH = 10;
 
-  var vehicules = window.DAMBA_VEHICULES || [];
+  var vehicules = [];
+  var dataSource = "ok";   // "ok" = Supabase | "cache" = derniere liste connue | "error" = indisponible
+  var LS_CATALOGUE = "damba_catalogue_v1";
   var PLAFOND = 6;         // vehicules affiches au depart
   var PLAFOND_P = 6;       // pieces affichees au depart
   var etat = { q: "", marque: "", categorie: "", energie: "", montre: PLAFOND, montreP: PLAFOND_P };
@@ -77,13 +79,51 @@
       SB.url.indexOf("supabase.co") !== -1 && SB.anonKey.indexOf("VOTRE") !== 0;
   }
 
-  function loadVehicules() {
-    if (!sbReady()) return Promise.resolve(vehicules);
-    var q = SB.url + "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc";
+  // Derniere liste connue (Supabase), gardee sur l'appareil : elle permet de montrer
+  // les VRAIS vehicules (avec leurs photos) meme si Supabase est momentanement
+  // injoignable. On n'affiche JAMAIS de vehicules de demonstration a la place.
+  function lireCache() {
+    try {
+      var raw = window.localStorage.getItem(LS_CATALOGUE);
+      if (!raw) return [];
+      var a = JSON.parse(raw);
+      return (a && a.length) ? a : [];
+    } catch (e) { return []; }
+  }
+  function ecrireCache(rows) {
+    try { window.localStorage.setItem(LS_CATALOGUE, JSON.stringify(rows)); } catch (e) {}
+  }
+
+  // Trois tentatives espacees : un simple hoquet de reseau ne doit pas vider le catalogue.
+  function chargerCatalogue(q, essais) {
+    essais = essais || 3;
     return fetch(q, { headers: { apikey: SB.anonKey, Authorization: "Bearer " + SB.anonKey } })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (rows) { return (rows && rows.length) ? rows : vehicules; })
-      .catch(function () { return vehicules; });
+      .catch(function (err) {
+        if (essais > 1) {
+          return new Promise(function (res) { setTimeout(res, 900); })
+            .then(function () { return chargerCatalogue(q, essais - 1); });
+        }
+        throw err;
+      });
+  }
+
+  function loadVehicules() {
+    if (!sbReady()) {
+      var c0 = lireCache();
+      return Promise.resolve({ list: c0, source: c0.length ? "cache" : "error" });
+    }
+    var q = SB.url + "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc";
+    return chargerCatalogue(q)
+      .then(function (rows) {
+        if (rows && rows.length) { ecrireCache(rows); return { list: rows, source: "ok" }; }
+        var c = lireCache();
+        return { list: c, source: c.length ? "cache" : "error" };
+      })
+      .catch(function () {
+        var c = lireCache();
+        return { list: c, source: c.length ? "cache" : "error" };
+      });
   }
 
   /* ---------------- visionneuse plein ecran ---------------- */
@@ -151,6 +191,12 @@
     img.src = photos.length ? photos[0] : imgFor(v.img);
     img.alt = v.marque + " " + v.modele + " " + (v.annee || "");
     img.loading = "lazy";
+    // Si une vraie photo ne se charge pas (reseau), on retombe sur le dessin : jamais d'image cassee.
+    img.addEventListener("error", function () {
+      if (img.dataset.fb) return;
+      img.dataset.fb = "1";
+      img.src = imgFor(v.img);
+    });
     thumb.appendChild(img);
 
     var isVendu = v.statut === "Vendu";
@@ -203,6 +249,33 @@
   }
 
   /* ---------------- filtres / rendu vehicules ---------------- */
+  // Catalogue injoignable ET aucune copie locale : message honnete + bouton Reessayer.
+  // On n'affiche jamais de vehicules fictifs a la place des vrais.
+  function blocIndisponible() {
+    var box = el("div", "empty");
+    box.appendChild(el("p", null, "Le catalogue n'a pas pu se charger (connexion instable). Vos vehicules et leurs photos s'afficheront des que la connexion revient."));
+    var b = el("button", "btn btn-or btn-sm", "Reessayer");
+    b.type = "button";
+    b.addEventListener("click", function () { rechargerCatalogue(b); });
+    box.appendChild(b);
+    return box;
+  }
+
+  function rechargerCatalogue(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "Chargement..."; }
+    loadVehicules().then(function (res) {
+      vehicules = res.list; dataSource = res.source;
+      ["#f-marque", "#f-categorie", "#f-energie"].forEach(function (s) {
+        var n = $(s); if (!n) return;
+        while (n.options.length > 1) n.remove(1);
+        n.value = "";
+      });
+      etat.q = ""; etat.marque = ""; etat.categorie = ""; etat.energie = "";
+      etat.montre = PLAFOND; etat.montreP = PLAFOND_P;
+      remplirFiltres(); renderVehicules(); renderPieces();
+    });
+  }
+
   function vehiculesOnly() { return vehicules.filter(function (v) { return groupeDe(v) !== "pieces"; }); }
   function piecesOnly() { return vehicules.filter(function (v) { return groupeDe(v) === "pieces"; }); }
 
@@ -224,12 +297,13 @@
     var liste = vehiculesOnly().filter(passe);
     var montre = Math.min(etat.montre, liste.length);
     if (!liste.length) {
-      grid.appendChild(el("div", "empty", "Aucun vehicule ne correspond a votre recherche. Appelez-nous ou ecrivez-nous sur WhatsApp, nous trouvons le vehicule qu'il vous faut."));
+      if (!vehicules.length && dataSource === "error") grid.appendChild(blocIndisponible());
+      else grid.appendChild(el("div", "empty", "Aucun vehicule ne correspond a votre recherche. Appelez-nous ou ecrivez-nous sur WhatsApp, nous trouvons le vehicule qu'il vous faut."));
     } else {
       liste.slice(0, montre).forEach(function (v) { grid.appendChild(cardOf(v)); });
     }
     var c = $("#vehicule-count");
-    if (c) c.textContent = liste.length + (liste.length > 1 ? " resultats" : " resultat");
+    if (c) c.textContent = liste.length + (liste.length > 1 ? " resultats" : " resultat") + (dataSource === "cache" ? " (hors ligne)" : "");
     var wrap = $("#voir-plus-wrap");
     var btn = $("#voir-plus");
     if (wrap && btn) {
@@ -425,7 +499,7 @@
   }
 
   function boot() {
-    loadVehicules().then(function (list) { vehicules = list; wire(); });
+    loadVehicules().then(function (res) { vehicules = res.list; dataSource = res.source; wire(); });
   }
 
   /* L'enregistrement du service worker et la mise a jour automatique
