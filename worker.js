@@ -1,25 +1,29 @@
 /* ============================================================
    Damba Auto SARL — Worker Cloudflare.
-   Rôle : servir les photos des véhicules (hébergées chez Supabase)
-   depuis dambaauto.com LUI-MÊME (même origine), pour qu'elles
-   s'affichent même si le réseau du visiteur n'atteint pas Supabase.
+   Rôle : faire passer les PHOTOS et les DONNÉES des véhicules
+   (hébergées chez Supabase) par dambaauto.com LUI-MÊME (même origine),
+   pour que tout s'affiche même si le réseau du visiteur n'atteint
+   pas Supabase.
 
-   Route : /media?u=<URL Supabase encodée>  ->  renvoie l'image.
+   Routes :
+     /media?u=<URL Supabase encodée>  -> renvoie l'image
+     /api?path=<chemin REST encodé>   -> renvoie les données JSON
    Tout le reste : fichiers statiques du site (comportement inchangé).
 
-   Sécurité : seules les URLs du projet Supabase de Damba Auto (https)
-   sont acceptées. Aucune autre destination n'est proxifiée.
+   Sécurité : seules les URLs du projet Supabase de Damba Auto sont
+   acceptées (hôte fixe, chemins /rest/v1/... uniquement).
    ============================================================ */
 
 const SUPABASE_HOST = "yavmrthktlizhjzhudxb.supabase.co";
+// Clé « publishable » Supabase : PUBLIQUE (déjà exposée dans config.js du site).
+const SUPABASE_KEY = "sb_publishable_eq_kJ0UyzgYDZ_UCjIfQlA_u9aNZ5dL";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/media") {
-      return proxyImage(url);
-    }
+    if (url.pathname === "/media") return proxyImage(url);
+    if (url.pathname === "/api") return proxyApi(url);
 
     // Tout le reste : fichiers statiques du site (comportement inchangé).
     return env.ASSETS.fetch(request);
@@ -56,4 +60,26 @@ async function proxyImage(url) {
   headers.set("Cache-Control", "public, max-age=604800, immutable");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(upstream.body, { status: 200, headers });
+}
+
+async function proxyApi(url) {
+  const path = url.searchParams.get("path");
+  // On n'autorise QUE l'API REST du projet (jamais une autre destination).
+  if (!path || path.charAt(0) !== "/" || path.indexOf("/rest/v1/") !== 0) {
+    return new Response("Interdit", { status: 403 });
+  }
+
+  const upstream = await fetch("https://" + SUPABASE_HOST + path, {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+  });
+
+  const body = await upstream.arrayBuffer();
+  return new Response(body, {
+    status: upstream.status,
+    headers: {
+      "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

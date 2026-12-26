@@ -197,8 +197,10 @@
   }
   function fromSupabase() {
     if (!sbReady()) return Promise.reject(new Error("no-supabase"));
-    var q = SB.url + "/rest/v1/bannieres?select=*&actif=eq.true&order=ordre.asc,created_at.desc";
-    return fetch(q, { headers: { apikey: SB.anonKey, Authorization: "Bearer " + SB.anonKey } })
+    var path = "/rest/v1/bannieres?select=*&actif=eq.true&order=ordre.asc,created_at.desc";
+    // 1) via dambaauto.com (meme origine), 2) en direct vers Supabase.
+    return fetch("/api?path=" + encodeURIComponent(path))
+      .catch(function () { return fetch(SB.url + path, { headers: { apikey: SB.anonKey, Authorization: "Bearer " + SB.anonKey } }); })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(function (rows) { return normalize(rows); });
   }

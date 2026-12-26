@@ -115,13 +115,30 @@
       });
   }
 
+  // Chargement via dambaauto.com (meme origine) : fonctionne meme si le reseau
+  // du visiteur n'atteint pas Supabase. Trois tentatives espacees.
+  function chargerProxy(path, essais) {
+    essais = essais || 3;
+    return fetch("/api?path=" + encodeURIComponent(path))
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .catch(function (err) {
+        if (essais > 1) {
+          return new Promise(function (res) { setTimeout(res, 900); })
+            .then(function () { return chargerProxy(path, essais - 1); });
+        }
+        throw err;
+      });
+  }
+
   function loadVehicules() {
     if (!sbReady()) {
       var c0 = lireCache();
       return Promise.resolve({ list: c0, source: c0.length ? "cache" : "error" });
     }
-    var q = SB.url + "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc";
-    return chargerCatalogue(q)
+    var path = "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc";
+    // 1) via dambaauto.com (meme origine), 2) en direct vers Supabase.
+    return chargerProxy(path)
+      .catch(function () { return chargerCatalogue(SB.url + path); })
       .then(function (rows) {
         if (rows && rows.length) { ecrireCache(rows); return { list: rows, source: "ok" }; }
         var c = lireCache();
