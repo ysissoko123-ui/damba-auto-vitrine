@@ -61,6 +61,13 @@
 
   function imgFor(type) { return "img/" + (type || "berline") + ".svg"; }
 
+  // Les photos viennent de Supabase. On les sert via dambaauto.com (meme origine)
+  // pour qu'elles s'affichent meme si le reseau du visiteur n'atteint pas Supabase.
+  function proxyImg(u) {
+    if (!u) return u;
+    return /supabase\.co/i.test(u) ? "/media?u=" + encodeURIComponent(u) : u;
+  }
+
   function photosOf(v) {
     return (v && Array.isArray(v.photos)) ? v.photos.filter(Boolean).slice(0, MAXPH) : [];
   }
@@ -160,7 +167,7 @@
   }
   function refreshLb() {
     var img = $(".lb-img", lb);
-    img.src = lbPhotos[lbIdx];
+    img.src = proxyImg(lbPhotos[lbIdx]);
     $(".lb-count", lb).textContent = (lbIdx + 1) + " / " + lbPhotos.length;
     var single = lbPhotos.length < 2;
     $(".lb-prev", lb).hidden = single;
@@ -188,7 +195,7 @@
     var photos = photosOf(v);
     var thumb = el("div", "thumb");
     var img = el("img");
-    img.src = photos.length ? photos[0] : imgFor(v.img);
+    img.src = photos.length ? proxyImg(photos[0]) : imgFor(v.img);
     img.alt = v.marque + " " + v.modele + " " + (v.annee || "");
     img.loading = "lazy";
     // Si une vraie photo ne se charge pas (reseau), on retombe sur le dessin : jamais d'image cassee.

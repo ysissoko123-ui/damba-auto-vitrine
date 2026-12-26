@@ -9,5 +9,6 @@ supabase
 package.json
 package-lock.json
 wrangler.jsonc
+worker.js
 .assetsignore
 .wrangler

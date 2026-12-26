@@ -36,6 +36,12 @@
   }
   function isHttp(u) { return /^https?:\/\//i.test(u || ""); }
 
+  // Photos Supabase servies via dambaauto.com (meme origine).
+  function proxyImg(u) {
+    if (!u) return u;
+    return /supabase\.co/i.test(u) ? "/media?u=" + encodeURIComponent(u) : u;
+  }
+
   /* ---------- normalisation des données ---------- */
   function normalize(list) {
     var out = [];
@@ -66,7 +72,7 @@
     var img = safeUrl(item.image);
     if (img) {
       var im = el("img");
-      im.src = img;
+      im.src = proxyImg(img);
       im.alt = item.titre || "Damba Auto";
       if (index > 0) im.loading = "lazy";
       if (index === 0) im.setAttribute("fetchpriority", "high");

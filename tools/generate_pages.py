@@ -55,6 +55,14 @@ def esc(s):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
+def media(u):
+    """Sert une image Supabase via dambaauto.com (meme origine) : /media?u=...
+    Ainsi les photos s'affichent meme si le reseau du visiteur n'atteint pas Supabase."""
+    if u and "supabase.co" in u:
+        return "/media?u=" + urllib.parse.quote(u, safe="")
+    return u
+
+
 def fetch_vehicles(url, key):
     q = url + "/rest/v1/vehicules?select=*&order=ordre.asc,created_at.desc"
     req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key})
@@ -138,7 +146,7 @@ def render(v):
     photos = [p for p in (v.get("photos") or []) if p] or ["%s/img/%s.svg" % (SITE, v.get("img") or "berline")]
     gallery = "".join(
         '<button class="ph" type="button" data-full="%s" aria-label="Agrandir la photo %d"><img src="%s" alt="%s — photo %d" loading="lazy"></button>'
-        % (esc(p), i + 1, esc(p), esc(nom), i + 1) for i, p in enumerate(photos))
+        % (esc(media(p)), i + 1, esc(media(p)), esc(nom), i + 1) for i, p in enumerate(photos))
 
     specs = []
     for lbl, val in [("Année", v.get("annee")), ("Kilométrage", ("%s km" % format(v["km"], ",").replace(",", " ")) if v.get("km") else None),
